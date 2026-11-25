@@ -422,154 +422,114 @@ export function HomePage() {
   };
 
   return (
-    <main className="bg-[#F5EFE6] text-[#1C2A1E] overflow-x-hidden">
-      {/* ══ 1. HERO SECTION (Matching Reference Image) ═══════════════════════════ */}
-      <section className="relative bg-gradient-to-br from-[#F7F1E8] via-[#EFE5D6] to-[#E2D3BE] pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28 overflow-hidden">
-        {/* Subtle sun-shadow ambient glow */}
-        <div className="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-[#D4B475]/15 blur-3xl" />
-
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 grid lg:grid-cols-2 gap-10 lg:gap-8 items-center relative z-10">
-          {/* Left Copy */}
-          <div className="max-w-xl">
-            <div className="flex items-center gap-3 mb-5">
-              <span className="h-[1px] w-10 bg-[#8C7A64]" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6E6559]">
-                Premium Perfume Collection
-              </span>
-            </div>
-
-            <h1 className="font-display text-5xl sm:text-6xl lg:text-[68px] font-normal leading-[1.03] tracking-tight text-[#1C2A1E]">
-              More Than a
-              <span className="block italic font-normal text-[#1C2A1E] mt-1">
-                Fragrance
-              </span>
+    <main className="home-page bg-background text-foreground overflow-x-clip">
+      <section className="perfume-hero relative isolate flex overflow-hidden bg-primary text-primary-foreground">
+        <img
+          src={campaignImages.one}
+          alt="A golden signature fragrance displayed in warm afternoon light"
+          width={1200}
+          height={896}
+          fetchPriority="high"
+          className="perfume-hero-image absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="perfume-hero-scrim absolute inset-0" aria-hidden="true" />
+        <div className="relative z-10 mx-auto flex w-full max-w-[1500px] flex-1 flex-col justify-end px-5 pb-12 pt-28 sm:px-8 sm:pb-16 lg:justify-center lg:px-12 lg:pb-12">
+          <div className="perfume-hero-copy max-w-2xl">
+            <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-primary-foreground/80 sm:text-xs">
+              <span className="h-px w-8 bg-primary-foreground/60" />
+              The signature fragrance edit
+            </p>
+            <h1 className="mt-5 max-w-xl font-display text-5xl font-normal leading-[0.94] sm:text-7xl lg:text-8xl">
+              More than a <span className="block italic">fragrance.</span>
             </h1>
-
-            <p className="mt-5 font-display text-xl sm:text-2xl text-[#4A433A]">
-              A Signature of Elegance
+            <p className="mt-5 font-display text-xl sm:text-2xl">A signature of elegance.</p>
+            <p className="mt-3 max-w-lg text-sm leading-6 text-primary-foreground/85 sm:text-base sm:leading-7">
+              Discover Arabic, floral and woody scents composed to leave a lasting impression.
             </p>
-            <p className="mt-2 text-sm text-[#6E6559] max-w-md leading-relaxed">
-              A fragrance is invisible, but the impression is unforgettable. Discover our curated Arabic, floral, and woody signature scents.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#1C2A1E] px-7 py-3.5 text-xs font-semibold tracking-wider text-[#F5EFE6] hover:bg-[#2A3F2D] transition-all shadow-md"
-              >
-                <span>Discover the Collection</span>
-                <ArrowRight className="size-3.5" />
-              </Link>
-              <Link
-                to="/collections"
-                className="inline-flex items-center gap-2 rounded-full border border-[#1C2A1E]/25 px-6 py-3.5 text-xs font-semibold tracking-wider text-[#1C2A1E] hover:bg-[#1C2A1E]/5 transition-all"
-              >
-                <span>Explore Collections</span>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <Magnetic>
+                <Button asChild size="lg" variant="secondary" className="home-hero-cta h-12 rounded-full px-7 text-xs font-semibold uppercase tracking-[0.14em] shadow-lg sm:px-8">
+                  <Link to="/shop">
+                    Discover the collection <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+              </Magnetic>
+              <Link to="/collections" className="home-hero-text-link inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground/90">
+                Explore collections <ArrowRight className="size-3.5" />
               </Link>
             </div>
           </div>
-
-          {/* Right Arch Visual */}
-          <div className="relative flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-[440px]">
-              {/* Decorative Gold Arch Ring */}
-              <div className="pointer-events-none absolute -top-5 -right-5 w-[88%] h-[92%] rounded-t-full border border-[#C9A96E]/60 z-0" />
-              {/* Main Arch Image */}
-              <div className="relative z-10 overflow-hidden rounded-t-[220px] rounded-b-2xl aspect-[4/4.3] bg-[#DFD3C3] shadow-2xl border border-[#F5EFE6]/70">
-                <img
-                  src={campaignImages.one}
-                  alt="The Scent Obsession Signature Perfume"
-                  className="h-full w-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1C2A1E]/35 via-transparent to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between text-[#F5EFE6]">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4B475]">Best Seller</p>
-                    <p className="font-display text-xl">9 PM Night Out</p>
-                  </div>
-                  <Link
-                    to="/product/$slug"
-                    params={{ slug: "9-pm-night-out" }}
-                    className="rounded-full bg-[#F5EFE6]/90 px-4 py-1.5 text-[11px] font-semibold text-[#1C2A1E] hover:bg-white transition"
-                  >
-                    Shop Now
-                  </Link>
-                </div>
-              </div>
-            </div>
+          <div className="home-hero-caption mt-10 flex items-center justify-between border-t border-primary-foreground/25 pt-4 text-[10px] uppercase tracking-[0.2em] text-primary-foreground/75 sm:mt-12">
+            <span>Composed for your presence</span>
+            <span className="hidden sm:inline">The Scent Obsession · Fragrances</span>
           </div>
         </div>
-
-        {/* Soft Wave Curve Divider */}
-        <svg
-          viewBox="0 0 1440 70"
-          preserveAspectRatio="none"
-          className="absolute bottom-0 left-0 w-full h-10 sm:h-14 text-[#F5EFE6] fill-current pointer-events-none"
-        >
-          <path d="M0,35 C360,80 1080,-10 1440,40 L1440,70 L0,70 Z" />
-        </svg>
       </section>
 
+      <TrustStrip />
+
       {/* ══ 2. SCENT FAMILIES ARCH STRIP (5 Columns) ═══════════════════════════════ */}
-      <section className="mx-auto max-w-[1400px] px-5 py-12 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8">
+      <section className="home-family-section mx-auto max-w-[1500px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <div className="home-section-heading mb-8 flex items-end justify-between gap-4 sm:mb-10">
+          <div>
+            <p className="editorial-label">Explore by mood</p>
+            <h2 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">Find your signature.</h2>
+          </div>
+          <Link to="/shop" className="hidden shrink-0 items-center gap-2 pb-1 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground sm:inline-flex">
+            Shop all scents <ArrowRight className="size-3.5" />
+          </Link>
+        </div>
+        <div className="home-family-grid">
           {scentFamilies.map((scent) => (
             <Link
               key={scent.slug}
               to="/shop"
-              className="group flex flex-col items-center text-center"
+              className="home-family-card group"
             >
-              <div className="w-full max-w-[190px] aspect-[4/4.2] overflow-hidden rounded-t-full rounded-b-xl bg-[#EAE0D2] border border-[#1C2A1E]/10 shadow-xs transition-transform duration-300 group-hover:-translate-y-1">
+              <div className="home-family-image">
                 <img
                   src={scent.image}
                   alt={scent.name}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover"
                   loading="lazy"
                 />
               </div>
-              <h3 className="mt-4 font-display text-2xl font-normal text-[#1C2A1E] group-hover:text-[#8A6D3B] transition-colors">
-                {scent.name}
-              </h3>
-              <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#6E6559] group-hover:text-[#1C2A1E] transition-colors">
-                Shop Now <ArrowRight className="size-3" />
+              <span className="mt-3 flex items-center justify-between gap-2">
+                <span className="font-display text-xl sm:text-2xl">{scent.name}</span>
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-foreground" />
               </span>
+              <span className="mt-1 block text-xs text-muted-foreground">{scent.desc}</span>
             </Link>
           ))}
         </div>
       </section>
 
       {/* ══ 3. FEATURED FRAGRANCES ("OUR SIGNATURE SCENTS") ════════════════════════ */}
-      <section className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8 lg:px-12">
-        <div className="relative mb-10 text-center">
-          <div className="flex items-center justify-center gap-4">
-            <span className="hidden sm:block h-[1px] w-24 bg-[#1C2A1E]/20" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6E6559]">
-              Our Signature Scents
-            </span>
-            <span className="hidden sm:block h-[1px] w-24 bg-[#1C2A1E]/20" />
+      <section className="home-featured-section mx-auto max-w-[1500px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <div className="relative mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:mb-10">
+          <div>
+            <p className="editorial-label">Our signature scents</p>
+            <h2 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">Featured fragrances</h2>
           </div>
-          <h2 className="mt-2 font-display text-4xl sm:text-5xl font-normal text-[#1C2A1E]">
-            Featured Fragrances
-          </h2>
           <Link
             to="/shop"
-            className="mt-3 sm:mt-0 sm:absolute sm:right-0 sm:bottom-2 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#1C2A1E] hover:text-[#8A6D3B] transition-colors"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
           >
-            <span>View All</span>
+            <span>View all</span>
             <ArrowRight className="size-3.5" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7">
+        <div className="home-featured-grid grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {featuredFragrances.map((p, i) => {
             const badge = p.bestSeller ? "Best Seller" : p.newArrival ? "New" : p.salePrice ? "Sale" : null;
             return (
               <div
                 key={p.id}
-                className="group relative flex flex-col items-center rounded-2xl bg-[#FAF6F0] p-4 sm:p-5 border border-[#1C2A1E]/8 shadow-xs hover:shadow-md transition-all"
+                className="home-featured-card group relative flex min-w-0 flex-col"
               >
                 {badge && (
-                  <span className="absolute top-3 left-3 z-10 rounded-full bg-[#1C2A1E] px-3 py-1 text-[10px] font-semibold tracking-wider text-[#F5EFE6]">
+                  <span className="absolute left-3 top-3 z-10 rounded-full bg-primary px-3 py-1 text-[10px] font-semibold tracking-wider text-primary-foreground">
                     {badge}
                   </span>
                 )}
@@ -577,29 +537,29 @@ export function HomePage() {
                 <Link
                   to="/product/$slug"
                   params={{ slug: p.slug }}
-                  className="w-full aspect-[4/4.3] overflow-hidden rounded-t-[130px] rounded-b-lg bg-[#EAE0D2]"
+                  className="home-featured-photo block w-full overflow-hidden bg-muted"
                 >
                   <img
                     src={p.images[0]}
                     alt={p.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover"
                     loading="lazy"
                   />
                 </Link>
 
-                <div className="mt-4 w-full flex items-end justify-between gap-2">
+                <div className="mt-3 flex w-full items-end justify-between gap-2 sm:mt-4">
                   <div className="text-left min-w-0">
                     <Link
                       to="/product/$slug"
                       params={{ slug: p.slug }}
-                      className="block font-display text-lg sm:text-xl text-[#1C2A1E] truncate hover:text-[#8A6D3B] transition-colors"
+                      className="block truncate font-display text-base transition-colors hover:text-accent sm:text-xl"
                     >
                       {p.name}
                     </Link>
-                    <div className="mt-0.5 flex items-center gap-2 text-sm font-medium text-[#4A433A]">
+                    <div className="mt-1 flex items-center gap-2 text-sm font-medium text-muted-foreground">
                       <span>{formatPrice(productPrice(p))}</span>
                       {p.salePrice && (
-                        <span className="text-xs line-through text-[#9A9083]">{formatPrice(p.price)}</span>
+                        <span className="text-xs line-through">{formatPrice(p.price)}</span>
                       )}
                     </div>
                   </div>
@@ -608,7 +568,7 @@ export function HomePage() {
                     type="button"
                     onClick={() => handleQuickCart(p)}
                     aria-label={`Add ${p.name} to bag`}
-                    className="grid size-9 shrink-0 place-items-center rounded-full border border-[#1C2A1E]/25 bg-[#F5EFE6] text-[#1C2A1E] hover:bg-[#1C2A1E] hover:text-[#F5EFE6] transition-colors cursor-pointer"
+                    className="home-quick-add grid size-9 shrink-0 place-items-center rounded-full border border-border bg-background text-foreground transition-colors"
                   >
                     <ShoppingCart className="size-4" />
                   </button>
@@ -619,58 +579,32 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ══ 4. LIMITED TIME OFFER BANNER (25% OFF Dark Forest Silk) ════════════════ */}
-      <section className="relative my-6 bg-gradient-to-r from-[#142217] via-[#1E3222] to-[#132016] text-[#F5EFE6] overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(212,180,117,0.14),transparent_60%)]" />
-        <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8 lg:px-12 grid md:grid-cols-2 gap-8 items-center relative z-10">
-          <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="h-[1px] w-8 bg-[#D4B475]/70" />
-              <span className="text-[11px] uppercase tracking-[0.26em] text-[#D4B475]">
-                Limited Time Offer
-              </span>
+      {featuredFragrances[0] && (
+        <section className="home-scent-spotlight relative mx-5 my-3 overflow-hidden bg-primary text-primary-foreground sm:mx-8 lg:mx-12">
+          <img
+            src={featuredFragrances[0].images[0] ?? campaignImages.one}
+            alt={featuredFragrances[0].name}
+            width={1200}
+            height={900}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-primary/70" />
+          <div className="relative grid min-h-[360px] items-end gap-6 p-6 sm:min-h-[420px] sm:p-10 lg:min-h-[480px] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:p-14">
+            <div className="max-w-xl">
+              <p className="editorial-label text-primary-foreground/75">A scent to remember</p>
+              <h2 className="mt-3 font-display text-4xl leading-tight sm:text-6xl">{featuredFragrances[0].name}</h2>
+              <p className="mt-4 max-w-lg text-sm leading-6 text-primary-foreground/80 sm:text-base sm:leading-7">{featuredFragrances[0].description}</p>
+              <Button asChild variant="secondary" className="mt-6 rounded-full px-6">
+                <Link to="/product/$slug" params={{ slug: featuredFragrances[0].slug }}>
+                  Discover this fragrance <ArrowRight />
+                </Link>
+              </Button>
             </div>
-            <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl font-normal tracking-tight text-[#F5EFE6]">
-              25% OFF
-            </h2>
-            <p className="mt-2 font-display text-2xl sm:text-3xl text-[#E5DDD0]">
-              On All Perfumes
-            </p>
-            <p className="mt-2 text-xs text-[#B9B2A6]">
-              Use code <span className="font-mono font-bold text-[#D4B475]">OBSESSED20</span> or enjoy automatic seasonal markdowns.
-            </p>
-            <div className="mt-7">
-              <Link
-                to="/sale"
-                className="inline-flex items-center gap-2 rounded-full bg-[#F5EFE6] px-7 py-3 text-xs font-semibold tracking-wider text-[#1C2A1E] hover:bg-white transition-all shadow-md"
-              >
-                <span>Shop the Sale</span>
-                <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
+            <p className="font-display text-2xl sm:text-3xl">{formatPrice(productPrice(featuredFragrances[0]))}</p>
           </div>
-
-          <div className="relative flex items-center justify-center md:justify-end gap-6">
-            <div className="relative w-56 sm:w-64 aspect-square rounded-2xl overflow-hidden border border-[#D4B475]/35 shadow-2xl rotate-3">
-              <img
-                src={campaignImages.four}
-                alt="Luxury Perfume Bottle"
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
-            </div>
-            {/* Circular Gold Seal */}
-            <div className="hidden sm:grid size-28 shrink-0 place-items-center rounded-full border border-[#D4B475]/50 text-center p-2">
-              <div>
-                <LotusEmblem className="mx-auto h-5 w-7 text-[#D4B475] mb-1" />
-                <p className="text-[8px] uppercase tracking-[0.22em] text-[#D4B475] leading-tight">
-                  Luxury · Elegance · Timeless
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ══ 5. OUR STORY + WHAT OUR CLIENTS SAY ═══════════════════════════════════ */}
       <section className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 lg:px-12">
@@ -693,7 +627,7 @@ export function HomePage() {
                 </span>
               </div>
               <h2 className="font-display text-3xl sm:text-4xl leading-tight text-[#1C2A1E]">
-                Crafted with Passion, Worn with Pride
+                Crafted with care, made to be remembered
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#6E6559]">
                 The Scent Obsession is more than a fragrance house — it&apos;s an unforgettable impression. A blend of Arabic tradition, fine artistry, and timeless elegance.
@@ -958,8 +892,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ══ 11. TRUST STRIP & FRAGRANCE JOURNAL ═══════════════════════════════════ */}
-      <TrustStrip />
+      {/* ══ 11. FRAGRANCE JOURNAL ═══════════════════════════════════════════════ */}
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
         <JournalPreview />
       </div>
@@ -970,40 +903,22 @@ function TrustStrip() {
   const { data } = useSettings();
   const freeAbove = data?.payment?.free_delivery_above ?? storeConfig.freeShippingThreshold;
   const items: [React.ElementType, string, string][] = [
-    [Truck,       "Free delivery",     `From ${formatPrice(freeAbove)} on all orders`],
-    [RotateCcw,   "Size guides",       "Measurements on every product"],
-    [ShieldCheck, "Cash on Delivery",  "Available nationwide"],
-    [Sparkles,    "Exclusive offers",  "Members get first access"],
+    [Truck,       "Free delivery",      `From ${formatPrice(freeAbove)} on all orders`],
+    [Sparkles,    "Find your notes",    "Floral, woody and Arabic blends"],
+    [ShieldCheck, "Cash on delivery",   "Available at checkout"],
+    [PackageCheck,"Gift-ready scents",  "A fragrance for every occasion"],
   ];
   return (
-    <section aria-label="Shopping benefits" className="border-y border-border bg-secondary overflow-hidden">
-      {/* Desktop Divided Bar */}
-      <div className="hidden md:flex mx-auto max-w-[1400px] divide-x divide-border">
-        {items.map(([Icon, label, sub]) => (
-          <div key={label} className="flex flex-1 items-center gap-3 px-6 py-4">
-            <Icon className="size-5 shrink-0 text-sage" />
-            <div>
-              <p className="text-xs font-semibold text-foreground">{label}</p>
-              <p className="text-[11px] text-muted-foreground">{sub}</p>
-            </div>
+    <section aria-label="Shopping benefits" className="trust-ribbon border-y border-border bg-secondary">
+      <div className="trust-ribbon-track" aria-hidden="true">
+        {[...items, ...items].map(([Icon, label, sub], idx) => (
+          <div key={`${label}-${idx}`} className="trust-ribbon-item">
+            <Icon className="size-4 shrink-0 text-accent" />
+            <span className="font-semibold text-foreground">{label}</span>
+            <span className="text-muted-foreground">{sub}</span>
+            <span className="trust-ribbon-separator" />
           </div>
         ))}
-      </div>
-
-      {/* Mobile Continuous Marquee */}
-      <div className="flex md:hidden marquee-container py-3 bg-secondary">
-        <div className="marquee-track flex items-center">
-          {[...items, ...items, ...items].map(([Icon, label, sub], idx) => (
-            <div key={`${label}-${idx}`} className="flex shrink-0 items-center gap-2.5 px-5">
-              <Icon className="size-4 shrink-0 text-sage" />
-              <div className="flex items-center gap-1.5 whitespace-nowrap">
-                <span className="text-xs font-bold text-foreground">{label}:</span>
-                <span className="text-[11px] text-muted-foreground">{sub}</span>
-              </div>
-              <span className="ml-4 text-border font-light select-none">|</span>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );
