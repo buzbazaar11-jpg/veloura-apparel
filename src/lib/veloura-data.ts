@@ -1,17 +1,25 @@
-// ── Cloudinary CDN images (auto-optimized, global CDN) ──────────────────────
-const campaignOne   = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-campaign-street.jpg";
-const campaignTwo   = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-campaign-everyday.jpg";
-const campaignThree = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-overshirt.jpg";
-const campaignFour  = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-accessories.jpg";
-const jacketImage   = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-jacket.jpg";
-const teeImage      = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-tee.jpg";
-const shirtImage    = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-shirt.jpg";
-const cargoImage    = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-cargo.jpg";
-const hoodieImage   = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-hoodie.jpg";
-const sneakerImage  = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-sneakers.jpg";
-const trouserImage  = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-trousers.jpg";
+// ── Scent Obsession — Perfume Store Data ──────────────────────────────────────
 import { formatMoney } from "./currency";
 
+// ── Perfume images (Local /images + Verified 200 OK CDN) ─────────────────────
+const perfumeHero    = "/images/hero-perfume.jpg";
+const perfumeHero2   = "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=1200&q=80";
+const perfumeHero3   = "https://images.unsplash.com/photo-1619994403073-2cec844b8e63?w=1200&q=80";
+const perfumeGold    = "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800&q=80";
+const perfumeBlack   = "https://images.unsplash.com/photo-1619994403073-2cec844b8e63?w=800&q=80";
+const perfumeRose    = "https://images.unsplash.com/photo-1563170351-be82bc888aa4?w=800&q=80";
+const perfumeOud     = "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=800&q=80";
+const perfumeWhite   = "https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=800&q=80";
+const perfumeArabic  = "https://images.unsplash.com/photo-1575425186775-b8de9a427e67?w=800&q=80";
+const perfumeGift    = "/images/perfume-gift.jpg";
+const perfumeLadies  = "https://images.unsplash.com/photo-1563170351-be82bc888aa4?w=800&q=80";
+const perfumeMens    = "https://images.unsplash.com/photo-1486572788966-cfd3df1f5b42?w=800&q=80";
+const scentFloral    = "/images/scent-floral.jpg";
+const scentWoody     = "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=600&q=80";
+const scentCitrus    = "/images/scent-citrus.jpg";
+const scentOriental  = "https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=600&q=80";
+const scentFresh     = "/images/scent-fresh.jpg";
+export const storyImage = "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80";
 
 export type Product = {
   id: string;
@@ -33,10 +41,11 @@ export type Product = {
   featured: boolean;
   newArrival: boolean;
   bestSeller: boolean;
-  mood: "Minimal" | "Street" | "Everyday" | "Elevated";
+  mood: "Floral" | "Woody" | "Oriental" | "Fresh" | "Citrus";
   fit: string;
   material: string;
   care: string;
+  scentNotes?: string;
 };
 
 export type Article = {
@@ -48,580 +57,230 @@ export type Article = {
 };
 
 export const campaignImages = {
-  one: campaignOne,
-  two: campaignTwo,
-  three: campaignThree,
-  four: campaignFour,
+  one:   perfumeHero,
+  two:   perfumeHero2,
+  three: perfumeHero3,
+  four:  perfumeGold,
 };
 
-export const categories = ["Jackets", "T-Shirts", "Shirts", "Trousers", "Hoodies", "Sneakers", "Accessories"];
-export const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
-export const colors = ["Ivory", "Black", "Sage", "Stone", "Charcoal", "Taupe"];
-export const moods = ["Minimal", "Street", "Everyday", "Elevated"] as const;
+export const scentFamilies = [
+  { name: "Floral",   image: scentFloral,   slug: "floral",   desc: "Blooming rose, jasmine & peony" },
+  { name: "Woody",    image: scentWoody,    slug: "woody",    desc: "Cedar, oud & sandalwood" },
+  { name: "Citrus",   image: scentCitrus,   slug: "citrus",   desc: "Lemon, bergamot & mandarin" },
+  { name: "Oriental", image: scentOriental, slug: "oriental", desc: "Amber, musk & exotic spices" },
+  { name: "Fresh",    image: scentFresh,    slug: "fresh",    desc: "Aquatic, green & clean notes" },
+];
 
-const productDescriptions = {
-  outer: "A refined VEL0URA APPAREL essential cut for everyday ease, built around clean lines and quiet detail.",
-  shirt: "A breathable staple with a considered drape, designed to move between weekday and evening settings.",
-  trouser: "Relaxed tailoring with a polished finish, made for modern wardrobes and effortless pairing.",
-  accessory: "A restrained VEL0URA APPAREL finishing piece with a premium hand feel and everyday utility.",
-};
+export const categories = ["Arabic Collection", "Gift Collection", "Ladies Collection", "Mens Collection"];
+export const sizes  = ["30ml", "50ml", "75ml", "100ml"];
+export const colors = ["Gold", "Black", "Rose", "Silver", "Green"];
+export const moods  = ["Floral", "Woody", "Oriental", "Fresh", "Citrus"] as const;
+
+export const collectionsData = [
+  { name: "Arabic Collection",  slug: "arabic-collection",  image: perfumeArabic,  description: "Luxurious Middle Eastern inspired fragrances with rich oud and amber notes." },
+  { name: "Gift Collection",    slug: "gift-collection",    image: perfumeGift,    description: "Beautifully curated gift sets for every occasion — perfect for someone special." },
+  { name: "Ladies Collection",  slug: "ladies-collection",  image: perfumeLadies,  description: "Elegant feminine fragrances from delicate florals to sensual orientals." },
+  { name: "Mens Collection",    slug: "mens-collection",    image: perfumeMens,    description: "Bold, sophisticated scents crafted for the modern man." },
+];
+
+export const testimonials = [
+  { name: "Aina Rahman",      location: "Kuala Lumpur", text: "Ordered the gift box for my partner — she absolutely loved it. The packaging was stunning and the fragrance lasted all day!", rating: 5 },
+  { name: "Ayesha Khan",      location: "Dubai",        text: "Absolutely divine! The fragrance lasts all day and feels so luxurious. 9 PM Night Out is now my signature scent.",         rating: 5 },
+  { name: "Fatima Al-Hassan", location: "Riyadh",       text: "Al Wisam Hasaas is exactly what I was looking for — rich oud but not overpowering. Never disappoints!",                  rating: 5 },
+  { name: "Sara Malik",       location: "London",       text: "Baccarat Rouge 540 is incredible at this price point. Fast delivery, beautiful packaging, compliments everywhere.",       rating: 5 },
+];
 
 const catalog = [
   {
-    id: "vl-001",
-    name: "VEL0URA APPAREL Signature Jacket",
-    slug: "veloura-signature-jacket",
-    price: 248,
-    category: "Jackets",
-    description: productDescriptions.outer,
-    images: [campaignOne, campaignTwo, campaignThree],
-    colors: ["Ivory", "Black", "Sage"],
-    sizes,
-    stock: 12,
-    tags: ["jacket", "signature", "outerwear", "elevated", "minimal"],
-    featured: true,
-    newArrival: true,
-    bestSeller: true,
-    mood: "Elevated",
-    fit: "Structured shoulders with a relaxed body and hip-length finish.",
-    material: "Italian cotton twill blend with smooth viscose lining.",
-    care: "Dry clean preferred. Steam lightly between wears.",
+    id: "so-001", name: "9 PM Night Out", slug: "9-pm-night-out",
+    price: 150, salePrice: 120,
+    category: "Arabic Collection", collection: "Arabic Collection",
+    description: "An intoxicating evening fragrance that opens with fresh bergamot and cardamom, settling into warm amber, musk, and sandalwood.",
+    images: [perfumeGold, perfumeBlack], colors: ["Gold"], sizes: ["30ml", "50ml", "100ml"], stock: 18,
+    tags: ["arabic", "oud", "evening", "bestseller", "amber"],
+    featured: true, newArrival: false, bestSeller: true, mood: "Oriental" as const,
+    fit: "Eau de Parfum", material: "Bergamot · Cardamom · Amber · Musk · Sandalwood",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Bergamot, Cardamom | Heart: Jasmine, Rose | Base: Amber, Musk, Sandalwood",
   },
   {
-    id: "vl-002",
-    name: "VEL0URA APPAREL Essential Oversized Tee",
-    slug: "veloura-essential-oversized-tee",
-    price: 68,
-    category: "T-Shirts",
-    description: productDescriptions.shirt,
-    images: [campaignTwo, campaignFour, campaignOne],
-    colors: ["Ivory", "Sage", "Black"],
-    sizes,
-    stock: 30,
-    tags: ["tee", "t-shirt", "essential", "minimal", "everyday"],
-    featured: true,
-    newArrival: true,
-    bestSeller: true,
-    mood: "Everyday",
-    fit: "Oversized through the body with a clean dropped shoulder.",
-    material: "Heavyweight organic cotton jersey.",
-    care: "Machine wash cold. Lay flat to dry.",
+    id: "so-002", name: "Al Wisam Hasaas", slug: "al-wisam-hasaas",
+    price: 160, salePrice: 130,
+    category: "Arabic Collection", collection: "Arabic Collection",
+    description: "A warm, spicy oriental fragrance with deep oud and rose notes, inspired by timeless Arabic perfumery tradition.",
+    images: [perfumeArabic, perfumeOud], colors: ["Gold", "Black"], sizes: ["50ml", "100ml"], stock: 12,
+    tags: ["arabic", "oud", "rose", "bestseller", "spicy"],
+    featured: true, newArrival: false, bestSeller: true, mood: "Oriental" as const,
+    fit: "Eau de Parfum", material: "Oud · Rose · Saffron · Amber · Vanilla",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Saffron, Cardamom | Heart: Rose, Oud | Base: Amber, Vanilla, Musk",
   },
   {
-    id: "vl-003",
-    name: "VEL0URA APPAREL Studio Shirt",
-    slug: "veloura-studio-shirt",
-    price: 128,
-    category: "Shirts",
-    description: productDescriptions.shirt,
-    images: [campaignTwo, campaignOne, campaignFour],
-    colors: ["Ivory", "Stone", "Sage"],
-    sizes,
-    stock: 18,
-    tags: ["shirt", "studio", "work", "minimal"],
-    featured: true,
-    newArrival: true,
-    bestSeller: false,
-    mood: "Minimal",
-    fit: "Relaxed tailoring with a soft collar and extended cuff.",
-    material: "Cotton poplin with a subtle washed finish.",
-    care: "Machine wash cold with similar colors.",
+    id: "so-003", name: "Asad Collection 4×25ml", slug: "asad-collection-4x25ml",
+    price: 180,
+    category: "Gift Collection", collection: "Gift Collection",
+    description: "An exclusive gift set with four complementary 25ml fragrances, presented in a beautifully crafted luxury box.",
+    images: [perfumeGift, perfumeGold], colors: ["Gold"], sizes: ["4×25ml"], stock: 20,
+    tags: ["gift", "set", "arabic", "new"],
+    featured: true, newArrival: true, bestSeller: false, mood: "Oriental" as const,
+    fit: "Eau de Parfum Gift Set", material: "4 Exclusive Fragrances · Luxury Gift Box",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Four unique scent profiles — from fresh to oriental",
   },
   {
-    id: "vl-004",
-    name: "VEL0URA APPAREL Relaxed Cargo",
-    slug: "veloura-relaxed-cargo",
-    price: 158,
-    category: "Trousers",
-    description: productDescriptions.trouser,
-    images: [campaignThree, campaignTwo, campaignFour],
-    colors: ["Black", "Sage", "Stone"],
-    sizes,
-    stock: 7,
-    tags: ["cargo", "trouser", "street", "relaxed"],
-    featured: true,
-    newArrival: true,
-    bestSeller: false,
-    mood: "Street",
-    fit: "Mid-rise with a relaxed straight leg and utility pockets.",
-    material: "Washed cotton nylon twill.",
-    care: "Machine wash cold. Do not tumble dry.",
+    id: "so-004", name: "Baccarat Rouge 540", slug: "baccarat-rouge-540",
+    price: 148, salePrice: 118,
+    category: "Ladies Collection", collection: "Ladies Collection",
+    description: "A luminous, addictive masterpiece. Sweet jasmine and saffron meld with woody cedar and ambergris for a truly unforgettable scent.",
+    images: [perfumeRose, perfumeLadies], colors: ["Rose", "Gold"], sizes: ["30ml", "50ml", "100ml"], stock: 25,
+    tags: ["ladies", "floral", "bestseller", "luxury", "jasmine"],
+    featured: true, newArrival: false, bestSeller: true, mood: "Floral" as const,
+    fit: "Eau de Parfum", material: "Jasmine · Saffron · Cedar · Ambergris · Fir Resin",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Saffron, Jasmine | Heart: Amberwood | Base: Fir Resin, Ambergris",
   },
   {
-    id: "vl-005",
-    name: "VEL0URA APPAREL Core Hoodie",
-    slug: "veloura-core-hoodie",
-    price: 138,
-    category: "Hoodies",
-    description: productDescriptions.outer,
-    images: [campaignThree, campaignTwo, campaignOne],
-    colors: ["Black", "Charcoal", "Sage"],
-    sizes,
-    stock: 21,
-    tags: ["hoodie", "core", "street", "everyday"],
-    featured: true,
-    newArrival: false,
-    bestSeller: true,
-    mood: "Street",
-    fit: "Relaxed hooded silhouette with a refined cropped hem.",
-    material: "Brushed organic cotton fleece.",
-    care: "Machine wash cold inside out.",
+    id: "so-005", name: "Rose Velvet", slug: "rose-velvet",
+    price: 135,
+    category: "Ladies Collection", collection: "Ladies Collection",
+    description: "A velvety feminine fragrance — fresh rose petals bloom over warm musk and sandalwood for a soft, romantic signature.",
+    images: [perfumeRose, perfumeWhite], colors: ["Rose"], sizes: ["30ml", "50ml", "100ml"], stock: 22,
+    tags: ["ladies", "rose", "floral", "feminine", "new"],
+    featured: true, newArrival: true, bestSeller: false, mood: "Floral" as const,
+    fit: "Eau de Parfum", material: "Rose · Peony · Musk · Sandalwood · Vanilla",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Rose, Peony | Heart: Lily, Iris | Base: Musk, Sandalwood, Vanilla",
   },
   {
-    id: "vl-006",
-    name: "VEL0URA APPAREL Minimal Runner",
-    slug: "veloura-minimal-runner",
-    price: 182,
-    category: "Sneakers",
-    description: productDescriptions.accessory,
-    images: [campaignFour, campaignThree, campaignTwo],
-    colors: ["Ivory", "Stone", "Black"],
-    sizes: ["36", "37", "38", "39", "40", "41", "42", "43", "44"],
-    stock: 14,
-    tags: ["sneaker", "runner", "minimal", "shoe"],
-    featured: true,
-    newArrival: false,
-    bestSeller: true,
-    mood: "Minimal",
-    fit: "True to size with a cushioned low-profile sole.",
-    material: "Suede, mesh, and smooth leather panels.",
-    care: "Brush gently and spot clean only.",
+    id: "so-006", name: "Noir Intense", slug: "noir-intense",
+    price: 165, salePrice: 130,
+    category: "Mens Collection", collection: "Mens Collection",
+    description: "Bold and authoritative — rich vetiver and smoky leather softened by bergamot and black pepper, creating a confident, lasting presence.",
+    images: [perfumeBlack, perfumeMens], colors: ["Black", "Silver"], sizes: ["50ml", "100ml"], stock: 15,
+    tags: ["mens", "woody", "bestseller", "leather", "dark"],
+    featured: true, newArrival: false, bestSeller: true, mood: "Woody" as const,
+    fit: "Eau de Parfum", material: "Vetiver · Leather · Bergamot · Black Pepper · Cedar",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Bergamot, Black Pepper | Heart: Leather, Cardamom | Base: Vetiver, Cedar, Musk",
   },
   {
-    id: "vl-007",
-    name: "VEL0URA APPAREL Everyday Trouser",
-    slug: "veloura-everyday-trouser",
-    price: 148,
-    category: "Trousers",
-    description: productDescriptions.trouser,
-    images: [campaignTwo, campaignOne, campaignFour],
-    colors: ["Stone", "Black", "Taupe"],
-    sizes,
-    stock: 24,
-    tags: ["trouser", "everyday", "tailored", "elevated"],
-    featured: true,
-    newArrival: true,
-    bestSeller: false,
-    mood: "Everyday",
-    fit: "Soft wide leg with pressed pleats and an easy waistband.",
-    material: "Tencel wool blend with fluid drape.",
-    care: "Dry clean or gentle cold wash.",
+    id: "so-007", name: "Oud Royale", slug: "oud-royale",
+    price: 220,
+    category: "Arabic Collection", collection: "Arabic Collection",
+    description: "A majestic composition fit for royalty. Premium oud blended with rose, amber, and precious resins for an intensely rich and enduring fragrance.",
+    images: [perfumeOud, perfumeArabic], colors: ["Gold", "Black"], sizes: ["50ml", "100ml"], stock: 8,
+    tags: ["arabic", "oud", "luxury", "new"],
+    featured: true, newArrival: true, bestSeller: false, mood: "Oriental" as const,
+    fit: "Extrait de Parfum", material: "Oud · Rose · Saffron · Amber · Resin · Musk",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Rose, Saffron | Heart: Oud, Amber | Base: Resin, Musk, Vanilla",
   },
   {
-    id: "vl-008",
-    name: "VEL0URA APPAREL Essential Overshirt",
-    slug: "veloura-essential-overshirt",
-    price: 176,
-    category: "Shirts",
-    description: productDescriptions.outer,
-    images: [campaignFour, campaignTwo, campaignThree],
-    colors: ["Sage", "Ivory", "Charcoal"],
-    sizes,
-    stock: 9,
-    tags: ["overshirt", "shirt", "layer", "minimal"],
-    featured: false,
-    newArrival: true,
-    bestSeller: false,
-    mood: "Minimal",
-    fit: "Boxy layer with dropped shoulders and clean patch pockets.",
-    material: "Garment-dyed cotton canvas.",
-    care: "Machine wash cold, reshape while damp.",
+    id: "so-008", name: "Citrus Bloom", slug: "citrus-bloom",
+    price: 110,
+    category: "Ladies Collection", collection: "Ladies Collection",
+    description: "A refreshing burst of citrus and florals for daytime wear. Zesty lemon and bergamot dance with white jasmine for an energising, uplifting scent.",
+    images: [perfumeWhite, perfumeLadies], colors: ["White", "Silver"], sizes: ["30ml", "50ml", "100ml"], stock: 30,
+    tags: ["ladies", "citrus", "fresh", "daytime", "new"],
+    featured: false, newArrival: true, bestSeller: false, mood: "Citrus" as const,
+    fit: "Eau de Toilette", material: "Lemon · Bergamot · Jasmine · White Tea · Musk",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Lemon, Bergamot | Heart: Jasmine, White Tea | Base: Musk, Cedarwood",
   },
   {
-    id: "vl-009",
-    name: "VEL0URA APPAREL Studio Jacket",
-    slug: "veloura-studio-jacket",
-    price: 268,
-    category: "Jackets",
-    description: productDescriptions.outer,
-    images: [campaignThree, campaignOne, campaignTwo],
-    colors: ["Black", "Stone"],
-    sizes,
-    stock: 4,
-    tags: ["jacket", "studio", "street", "signature"],
-    featured: true,
-    newArrival: false,
-    bestSeller: false,
-    mood: "Street",
-    fit: "Relaxed bomber shape with tonal hardware.",
-    material: "Compact cotton sateen with light insulation.",
-    care: "Dry clean only.",
+    id: "so-009", name: "Cedar & Sage", slug: "cedar-and-sage",
+    price: 145,
+    category: "Mens Collection", collection: "Mens Collection",
+    description: "An earthy, grounding fragrance for the calm and confident man. Fresh sage and aromatic herbs blended with cedar and vetiver.",
+    images: [perfumeMens, perfumeBlack], colors: ["Green", "Brown"], sizes: ["50ml", "100ml"], stock: 17,
+    tags: ["mens", "woody", "fresh", "natural"],
+    featured: false, newArrival: true, bestSeller: false, mood: "Fresh" as const,
+    fit: "Eau de Parfum", material: "Sage · Cedar · Vetiver · Herbs · Musk",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Sage, Bergamot | Heart: Cedar, Lavender | Base: Vetiver, Musk",
   },
   {
-    id: "vl-010",
-    name: "VEL0URA APPAREL Core Tee",
-    slug: "veloura-core-tee",
-    price: 58,
-    category: "T-Shirts",
-    description: productDescriptions.shirt,
-    images: [campaignFour, campaignTwo, campaignOne],
-    colors: ["Ivory", "Black", "Taupe"],
-    sizes,
-    stock: 36,
-    tags: ["tee", "core", "minimal", "basic"],
-    featured: false,
-    newArrival: false,
-    bestSeller: true,
-    mood: "Minimal",
-    fit: "Regular fit with a straight hem and rib neck.",
-    material: "Compact organic cotton jersey.",
-    care: "Machine wash cold.",
+    id: "so-010", name: "Luxury Gift Box", slug: "luxury-gift-box",
+    price: 250,
+    category: "Gift Collection", collection: "Gift Collection",
+    description: "The ultimate fragrance gift — three most loved scents in a stunning presentation box, elegantly wrapped and ready to delight.",
+    images: [perfumeGift, perfumeGold], colors: ["Gold"], sizes: ["3×50ml"], stock: 10,
+    tags: ["gift", "luxury", "set", "bestseller"],
+    featured: true, newArrival: false, bestSeller: true, mood: "Oriental" as const,
+    fit: "Eau de Parfum Gift Set", material: "Three Luxury Fragrances · Premium Gift Box",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Three signature fragrances curated for a perfect gifting experience",
   },
   {
-    id: "vl-011",
-    name: "VEL0URA APPAREL Relaxed Trouser",
-    slug: "veloura-relaxed-trouser",
-    price: 154,
-    category: "Trousers",
-    description: productDescriptions.trouser,
-    images: [campaignOne, campaignTwo, campaignThree],
-    colors: ["Ivory", "Stone", "Black"],
-    sizes,
-    stock: 16,
-    tags: ["trouser", "relaxed", "signature", "elevated"],
-    featured: true,
-    newArrival: true,
-    bestSeller: true,
-    mood: "Elevated",
-    fit: "Relaxed wide leg with tailored waistband.",
-    material: "Cotton wool blend with smooth finish.",
-    care: "Dry clean for best shape retention.",
+    id: "so-011", name: "Amber Dusk", slug: "amber-dusk",
+    price: 128, salePrice: 99,
+    category: "Arabic Collection", collection: "Arabic Collection",
+    description: "Rich amber and vanilla warmed with cinnamon and precious woods for a cosy, intimate aura that captures the golden hour of dusk.",
+    images: [perfumeGold, perfumeOud], colors: ["Gold", "Amber"], sizes: ["30ml", "50ml", "100ml"], stock: 24,
+    tags: ["arabic", "amber", "warm", "vanilla", "evening"],
+    featured: false, newArrival: false, bestSeller: false, mood: "Oriental" as const,
+    fit: "Eau de Parfum", material: "Amber · Vanilla · Cinnamon · Sandalwood · Benzoin",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Cinnamon, Cardamom | Heart: Amber, Rose | Base: Vanilla, Sandalwood, Benzoin",
   },
   {
-    id: "vl-012",
-    name: "VEL0URA APPAREL Relaxed Cotton Tee",
-    slug: "veloura-soft-rib-tank",
-    price: 52,
-    category: "T-Shirts",
-    description: productDescriptions.shirt,
-    images: [campaignTwo, campaignFour, campaignOne],
-    colors: ["Ivory", "Black", "Sage"],
-    sizes,
-    stock: 28,
-    tags: ["tee", "cotton", "minimal", "summer"],
-    featured: false,
-    newArrival: true,
-    bestSeller: false,
-    mood: "Everyday",
-    fit: "Relaxed men's fit with a clean crew neckline.",
-    material: "Soft cotton jersey.",
-    care: "Machine wash cold in garment bag.",
-  },
-  {
-    id: "vl-013",
-    name: "VEL0URA APPAREL Straight Fit Trouser",
-    slug: "veloura-column-skirt",
-    price: 132,
-    category: "Trousers",
-    description: productDescriptions.trouser,
-    images: [campaignOne, campaignTwo, campaignFour],
-    colors: ["Black", "Taupe"],
-    sizes,
-    stock: 10,
-    tags: ["trouser", "straight", "elevated", "minimal"],
-    featured: false,
-    newArrival: false,
-    bestSeller: false,
-    mood: "Elevated",
-    fit: "Straight leg with a relaxed tailored waistband.",
-    material: "Soft tailoring twill.",
-    care: "Dry clean only.",
-  },
-  {
-    id: "vl-014",
-    name: "VEL0URA APPAREL Utility Tote",
-    slug: "veloura-utility-tote",
-    price: 118,
-    category: "Accessories",
-    description: productDescriptions.accessory,
-    images: [campaignFour, campaignTwo, campaignThree],
-    colors: ["Sage", "Black", "Stone"],
-    sizes: ["ONE SIZE"],
-    stock: 20,
-    tags: ["tote", "bag", "accessory", "everyday"],
-    featured: true,
-    newArrival: false,
-    bestSeller: true,
-    mood: "Everyday",
-    fit: "Spacious daily tote with internal slip pocket.",
-    material: "Cotton canvas with leather handles.",
-    care: "Spot clean with a soft cloth.",
-  },
-  {
-    id: "vl-015",
-    name: "VEL0URA APPAREL City Zip Jacket",
-    slug: "veloura-tailored-vest",
-    price: 146,
-    category: "Jackets",
-    description: productDescriptions.outer,
-    images: [campaignOne, campaignTwo, campaignFour],
-    colors: ["Ivory", "Black"],
-    sizes,
-    stock: 8,
-    tags: ["jacket", "zip", "elevated", "minimal"],
-    featured: false,
-    newArrival: true,
-    bestSeller: false,
-    mood: "Elevated",
-    fit: "Relaxed zip-front silhouette designed for layering.",
-    material: "Wool blend suiting with viscose lining.",
-    care: "Dry clean only.",
-  },
-  {
-    id: "vl-016",
-    name: "VEL0URA APPAREL Draped Shirt",
-    slug: "veloura-draped-shirt",
-    price: 136,
-    category: "Shirts",
-    description: productDescriptions.shirt,
-    images: [campaignTwo, campaignOne, campaignThree],
-    colors: ["Ivory", "Taupe", "Sage"],
-    sizes,
-    stock: 11,
-    tags: ["shirt", "draped", "elevated", "essential"],
-    featured: false,
-    newArrival: false,
-    bestSeller: false,
-    mood: "Elevated",
-    fit: "Fluid relaxed silhouette with extended back hem.",
-    material: "Tencel voile with a soft hand.",
-    care: "Hand wash cold or dry clean.",
-  },
-  {
-    id: "vl-017",
-    name: "VEL0URA APPAREL City Cap",
-    slug: "veloura-city-cap",
-    price: 48,
-    category: "Accessories",
-    description: productDescriptions.accessory,
-    images: [campaignFour, campaignThree, campaignTwo],
-    colors: ["Sage", "Black", "Ivory"],
-    sizes: ["ONE SIZE"],
-    stock: 25,
-    tags: ["cap", "accessory", "street", "everyday"],
-    featured: false,
-    newArrival: true,
-    bestSeller: false,
-    mood: "Street",
-    fit: "Adjustable low-profile cap.",
-    material: "Washed cotton twill.",
-    care: "Spot clean only.",
-  },
-  {
-    id: "vl-018",
-    name: "VEL0URA APPAREL Wide Leg Denim",
-    slug: "veloura-wide-leg-denim",
-    price: 168,
-    category: "Trousers",
-    description: productDescriptions.trouser,
-    images: [campaignThree, campaignOne, campaignTwo],
-    colors: ["Charcoal", "Black"],
-    sizes,
-    stock: 13,
-    tags: ["denim", "trouser", "street", "everyday"],
-    featured: false,
-    newArrival: false,
-    bestSeller: true,
-    mood: "Street",
-    fit: "High-rise wide leg with long inseam.",
-    material: "Rigid organic cotton denim.",
-    care: "Wash sparingly inside out.",
-  },
-  {
-    id: "vl-019",
-    name: "VEL0URA APPAREL Fine Knit Polo",
-    slug: "veloura-fine-knit-polo",
-    price: 118,
-    category: "Shirts",
-    description: productDescriptions.shirt,
-    images: [campaignTwo, campaignFour, campaignOne],
-    colors: ["Sage", "Ivory", "Black"],
-    sizes,
-    stock: 15,
-    tags: ["knit", "polo", "everyday", "minimal"],
-    featured: false,
-    newArrival: false,
-    bestSeller: false,
-    mood: "Everyday",
-    fit: "Slim relaxed knit with open collar.",
-    material: "Cotton cashmere blend.",
-    care: "Hand wash cold, dry flat.",
-  },
-  {
-    id: "vl-020",
-    name: "VEL0URA APPAREL Leather Belt",
-    slug: "veloura-leather-belt",
-    price: 78,
-    category: "Accessories",
-    description: productDescriptions.accessory,
-    images: [campaignFour, campaignOne, campaignTwo],
-    colors: ["Black", "Taupe"],
-    sizes: ["S", "M", "L"],
-    stock: 19,
-    tags: ["belt", "accessory", "minimal", "elevated"],
-    featured: false,
-    newArrival: false,
-    bestSeller: false,
-    mood: "Minimal",
-    fit: "Classic width with refined metal buckle.",
-    material: "Full-grain leather.",
-    care: "Wipe clean and condition occasionally.",
-  },
-  {
-    id: "vl-021",
-    name: "VEL0URA APPAREL Cloud Sneaker",
-    slug: "veloura-cloud-sneaker",
-    price: 196,
-    category: "Sneakers",
-    description: productDescriptions.accessory,
-    images: [campaignFour, campaignTwo, campaignThree],
-    colors: ["Ivory", "Sage"],
-    sizes: ["36", "37", "38", "39", "40", "41", "42", "43", "44"],
-    stock: 6,
-    tags: ["sneaker", "shoe", "everyday", "runner"],
-    featured: true,
-    newArrival: true,
-    bestSeller: false,
-    mood: "Everyday",
-    fit: "Soft cushioned sole with supportive upper.",
-    material: "Leather, suede, and recycled mesh.",
-    care: "Spot clean with a damp cloth.",
+    id: "so-012", name: "White Jasmine", slug: "white-jasmine",
+    price: 120,
+    category: "Ladies Collection", collection: "Ladies Collection",
+    description: "Pure, radiant, and timeless. A single-note jasmine fragrance of exceptional quality — luminous petals captured at their peak bloom.",
+    images: [perfumeWhite, perfumeRose], colors: ["White"], sizes: ["30ml", "50ml", "100ml"], stock: 20,
+    tags: ["ladies", "jasmine", "floral", "white", "feminine"],
+    featured: false, newArrival: false, bestSeller: false, mood: "Floral" as const,
+    fit: "Eau de Parfum", material: "Jasmine · Gardenia · White Musk · Cedarwood",
+    care: "Store in a cool, dry place away from direct sunlight.",
+    scentNotes: "Top: Jasmine Petals | Heart: Gardenia, Tuberose | Base: White Musk, Cedarwood",
   },
 ];
 
 export const articles: Article[] = [
-  {
-    slug: "style-oversized-jacket",
-    category: "Styling",
-    title: "How to Style an Oversized Jacket",
-    description: "A restrained guide to proportion, layering and clean contrast.",
-    image: campaignOne,
-  },
-  {
-    slug: "modern-wardrobe",
-    category: "Wardrobe",
-    title: "Building a Modern Wardrobe",
-    description: "The VEL0URA APPAREL approach to pieces that hold their shape season after season.",
-    image: campaignTwo,
-  },
-  {
-    slug: "everyday-dressing",
-    category: "Editorial",
-    title: "The Art of Everyday Dressing",
-    description: "Quiet silhouettes, tactile fabrics and the confidence of simplicity.",
-    image: campaignThree,
-  },
-  {
-    slug: "inside-aw26",
-    category: "Collection",
-    title: "Inside VEL0URA APPAREL AW26",
-    description: "A closer look at the muted palette and architectural lines behind the season.",
-    image: campaignFour,
-  },
-  {
-    slug: "tone-on-tone",
-    category: "Guide",
-    title: "The Power of Tone-on-Tone",
-    description: "How ivory, stone, sage and black become a complete wardrobe language.",
-    image: campaignOne,
-  },
+  { slug: "find-your-signature-scent",   category: "Guide",      title: "How to Find Your Signature Scent",         description: "A simple guide to discovering the fragrance that tells your story — exploring scent families, testing tips, and trusting your senses.", image: perfumeHero },
+  { slug: "art-of-layering-fragrances",  category: "Styling",    title: "The Art of Layering Fragrances",           description: "Combine scents like a perfumer — how to layer body mist, oil, and eau de parfum for a truly unique, long-lasting aura.",            image: perfumeGold },
+  { slug: "arabic-perfumery-tradition",  category: "Editorial",  title: "The Rich Tradition of Arabic Perfumery",   description: "Journey into the world of oud, bakhoor, and attar — the ancient art of fragrance-making from the Arabian Peninsula.",                image: perfumeArabic },
+  { slug: "perfect-fragrance-gift",      category: "Gift Guide", title: "The Perfect Fragrance Gift",               description: "How to choose a scent for someone special — occasions, personality, and presentation tips that make the gift unforgettable.",       image: perfumeGift },
+  { slug: "how-to-make-perfume-last",    category: "Tips",       title: "How to Make Your Perfume Last All Day",    description: "Insider secrets on application technique, skin prep, and scent-layering to extend your fragrance from morning to midnight.",           image: perfumeWhite },
 ];
 
 export const storeConfig = {
-  currency: "PKR",
-  freeShippingThreshold: 15000,
-  standardShipping: 250,
-  expressShipping: 550,
-  announcement: "NEW SEASON NOW LIVE · FREE DELIVERY OVER Rs. 15,000",
+  currency: "USD",
+  freeShippingThreshold: 100,
+  standardShipping: 10,
+  expressShipping: 20,
+  announcement: "FREE SHIPPING ON ORDERS OVER $100 · DISCOVER YOUR NEXT OBSESSION",
 };
 
 export const coupons: Record<string, number> = {
-  WELCOME10: 10,
-  NEW20: 20,
-  VELOURA15: 15,
+  SCENT10:    10,
+  OBSESSED20: 20,
+  NEWSCENT15: 15,
 };
 
-const mensImages: Record<string, string> = {
-  Jackets: jacketImage,
-  "T-Shirts": teeImage,
-  Shirts: shirtImage,
-  Trousers: trouserImage,
-  Hoodies: hoodieImage,
-  Sneakers: sneakerImage,
-  Accessories: campaignFour,
-};
+export const products: Product[] = catalog.map((p, index) => ({
+  ...p,
+  mood: p.mood,
+  price: Number(p.price),
+  rating: [4.9, 4.8, 4.9, 4.7][index % 4] ?? 4.8,
+  reviewCount: 42 + index * 11,
+  audience: p.category.includes("Ladies") ? "Women" : p.category.includes("Mens") ? "Men" : "Unisex",
+}));
 
-// Generate products safely from the catalog.
-export const products: Product[] = catalog.map((product, index) => {
-  const basePrice = Number(product.price);
-
-  const safeBasePrice =
-    Number.isFinite(basePrice) && basePrice > 0
-      ? basePrice
-      : 1000;
-
-  const price = Math.max(
-    0,
-    Math.round(safeBasePrice * 0.4 / 100) * 100 - 10
-  );
-
-  const tags = Array.isArray(product.tags) ? product.tags : [];
-
-  const image = tags.includes("cargo")
-    ? cargoImage
-    : tags.includes("overshirt")
-      ? campaignThree
-      : mensImages[product.category] ?? jacketImage;
-
-  const salePrice =
-    index % 3 === 0
-      ? Math.round(
-          (price * (index % 2 === 0 ? 0.7 : 0.8)) / 10
-        ) * 10
-      : undefined;
-
-  return {
-    ...product,
-    images: [image],
-    mood: product.mood as Product["mood"],
-    price,
-    salePrice,
-    rating: [4.8, 4.9, 4.7, 4.6][index % 4] ?? 4.8,
-    reviewCount: 38 + index * 7,
-    audience: "Men",
-  };
-});
-
-// Return the correct selling price, even if the input is missing.
-export function productPrice(
-  product: Product | null | undefined
-): number {
-  if (!product) {
-    return 0;
-  }
-
-  const salePrice = Number(product.salePrice);
-  const regularPrice = Number(product.price);
-
-  if (Number.isFinite(salePrice) && salePrice > 0) {
-    return salePrice;
-  }
-
-  if (Number.isFinite(regularPrice) && regularPrice >= 0) {
-    return regularPrice;
-  }
-
+export function productPrice(product: Product | null | undefined): number {
+  if (!product) return 0;
+  const sale = Number(product.salePrice);
+  const reg  = Number(product.price);
+  if (Number.isFinite(sale) && sale > 0) return sale;
+  if (Number.isFinite(reg)  && reg  >= 0) return reg;
   return 0;
 }
 
-// Format prices using active currency (PKR default, supports USD, AED, GBP, EUR, SAR).
 export function formatPrice(price: number): string {
   return formatMoney(price);
 }
 
-// Find a product by its slug.
-export function getProductBySlug(
-  slug: string
-): Product | undefined {
-  return products.find((product) => product.slug === slug);
+export function getProductBySlug(slug: string): Product | undefined {
+  return products.find((p) => p.slug === slug);
 }

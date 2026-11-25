@@ -5,10 +5,10 @@ import { HomePage } from "@/components/veloura/commerce";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "VELOURA APPAREL — Men's Everyday Essentials" },
-      { name: "description", content: "Explore VELOURA APPAREL men's tees, shirts, jackets and trousers. Shop everyday essentials, new arrivals and selected seasonal deals." },
-      { property: "og:title", content: "VELOURA APPAREL — Men's Everyday Essentials" },
-      { property: "og:description", content: "Your everyday menswear edit. Discover clean tees, easy layers and selected seasonal deals." },
+      { title: "The Scent Obsession — Luxury Fragrances & Perfumes" },
+      { name: "description", content: "A fragrance is invisible, but the impression is unforgettable. Explore Arabic, Ladies, Mens & Gift perfume collections at The Scent Obsession." },
+      { property: "og:title", content: "The Scent Obsession — Luxury Fragrances" },
+      { property: "og:description", content: "Discover your next obsession. Luxury perfumes, Arabic oud, floral, woody & signature scents." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
