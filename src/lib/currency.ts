@@ -12,15 +12,15 @@ export interface CurrencyConfig {
 }
 
 export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
-  USD: { code: "USD", symbol: "$", name: "US Dollar", rate: 1, flag: "🇺🇸", decimals: 2 },
-  PKR: { code: "PKR", symbol: "Rs.", name: "Pakistani Rupee", rate: 278, flag: "🇵🇰", decimals: 0 },
-  AED: { code: "AED", symbol: "AED", name: "UAE Dirham", rate: 3.67, flag: "🇦🇪", decimals: 0 },
-  GBP: { code: "GBP", symbol: "£", name: "British Pound", rate: 0.79, flag: "🇬🇧", decimals: 2 },
-  EUR: { code: "EUR", symbol: "€", name: "Euro", rate: 0.92, flag: "🇪🇺", decimals: 2 },
-  SAR: { code: "SAR", symbol: "SAR", name: "Saudi Riyal", rate: 3.75, flag: "🇸🇦", decimals: 0 },
+  PKR: { code: "PKR", symbol: "Rs.", name: "Pakistani Rupee", rate: 1, flag: "🇵🇰", decimals: 0 },
+  USD: { code: "USD", symbol: "$", name: "US Dollar", rate: 1 / 280, flag: "🇺🇸", decimals: 2 },
+  AED: { code: "AED", symbol: "AED", name: "UAE Dirham", rate: 1 / 76.5, flag: "🇦🇪", decimals: 0 },
+  GBP: { code: "GBP", symbol: "£", name: "British Pound", rate: 1 / 365, flag: "🇬🇧", decimals: 2 },
+  EUR: { code: "EUR", symbol: "€", name: "Euro", rate: 1 / 305, flag: "🇪🇺", decimals: 2 },
+  SAR: { code: "SAR", symbol: "SAR", name: "Saudi Riyal", rate: 1 / 74.5, flag: "🇸🇦", decimals: 0 },
 };
 
-let currentCurrency: CurrencyCode = "USD";
+let currentCurrency: CurrencyCode = "PKR";
 if (typeof window !== "undefined") {
   const saved = localStorage.getItem("va_currency") as CurrencyCode | null;
   if (saved && CURRENCIES[saved]) {
@@ -54,15 +54,15 @@ export function useCurrency(): [CurrencyCode, (code: CurrencyCode) => void] {
   const currency = useSyncExternalStore<CurrencyCode>(
     subscribeCurrency,
     () => currentCurrency,
-    () => "USD"
+    () => "PKR"
   );
   return [currency, setActiveCurrency];
 }
 
-export function formatMoney(amountInUsd: number, overrideCurrency?: CurrencyCode): string {
-  const safe = Number.isFinite(amountInUsd) ? amountInUsd : 0;
+export function formatMoney(amountInPkr: number, overrideCurrency?: CurrencyCode): string {
+  const safe = Number.isFinite(amountInPkr) ? amountInPkr : 0;
   const currCode = overrideCurrency || currentCurrency;
-  const config = CURRENCIES[currCode] || CURRENCIES.USD;
+  const config = CURRENCIES[currCode] || CURRENCIES.PKR;
 
   const converted = safe * config.rate;
 

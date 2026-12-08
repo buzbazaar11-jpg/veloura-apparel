@@ -1,4 +1,4 @@
-﻿import { Logo, LotusEmblem } from "./logo";
+﻿import { Logo } from "./logo";
 import { MobileShoppingNav } from "./mobile-shopping-nav";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -26,29 +26,23 @@ import {
   Plus,
   Search,
   ShoppingBag,
-  ShoppingCart,
   SlidersHorizontal,
-  Star,
   Trash2,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-const bannerDrop        = "/images/hero-perfume.jpg";
-const bannerAccessories = "/images/perfume-gift.jpg";
+const bannerDrop        = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-campaign-everyday.jpg";
+const bannerAccessories = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-accessories.jpg";
 import {
   articles,
   campaignImages,
   categories,
-  collectionsData,
   colors,
   formatPrice,
   productPrice,
-  scentFamilies,
   storeConfig,
-  storyImage,
   sizes,
-  testimonials,
   type Product,
 } from "@/lib/veloura-data";
 import { useVelouraStore, type CartItem, type Order } from "@/lib/veloura-store";
@@ -75,113 +69,101 @@ export function SiteChrome() {
 export function Footer() {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
+  const { data } = useSettings();
+  const groups = [
+    ["Shop", "New Arrivals", "Men", "Jackets", "T-Shirts", "Accessories"],
+    ["About", "Our Story", "Journal", "Contact"],
+    ["Support", "Shipping", "Returns", "Size Guide", "FAQs"],
+    ["Legal", "Privacy", "Terms"],
+  ];
 
   return (
-    <footer className="bg-[#172419] text-[#F5EFE6]">
-      <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8 lg:px-12">
-        <div className="grid gap-10 md:grid-cols-[1.2fr_1.4fr_1.4fr] items-center">
-          {/* Brand Logo */}
-          <div>
-            <Link to="/" aria-label="The Scent Obsession home" className="inline-block">
-              <Logo light className="items-start text-left" />
-            </Link>
-            <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#C7C0B4]">
-              A fragrance is invisible, but the impression is unforgettable.
+    <footer className="border-t border-border bg-secondary">
+      <div className="mx-auto grid max-w-[1500px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_2fr_1.2fr] lg:px-12">
+        <div>
+          <Link to="/" aria-label="VELOURA APPAREL home" className="inline-block"><Logo className="justify-start text-left" /></Link>
+          {apiEnabled ? null : (
+            <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">
+              Modern essentials focused on clean silhouettes, thoughtful details and effortless style.
             </p>
-            <a
-              href="https://wa.me/+601167679688"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#D4B475] hover:underline"
-            >
-              WhatsApp: +60 11-6767 9688
+          )}
+          <div className="mt-8 flex flex-wrap gap-4 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            {(!apiEnabled || data?.settings?.instagram_url) ? (
+              <a className="focus-veloura" href={data?.settings?.instagram_url ?? 'https://instagram.com'} target="_blank" rel="noreferrer">
+                Instagram
+              </a>
+            ) : null}
+            {(!apiEnabled || data?.settings?.tiktok_url) ? (
+              <a className="focus-veloura" href={data?.settings?.tiktok_url ?? 'https://tiktok.com'} target="_blank" rel="noreferrer">
+                TikTok
+              </a>
+            ) : null}
+            <a className="focus-veloura" href="https://pinterest.com" target="_blank" rel="noreferrer">
+              Pinterest
             </a>
           </div>
-
-          {/* Nav Links & Socials */}
-          <div className="flex flex-col items-start md:items-center gap-5">
-            <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-5 sm:gap-7 text-xs uppercase tracking-[0.18em] text-[#E5DDD0]">
-              <Link to="/shop" className="hover:text-[#D4B475] transition-colors">Shop</Link>
-              <Link to="/about" className="hover:text-[#D4B475] transition-colors">About</Link>
-              <Link to="/journal" className="hover:text-[#D4B475] transition-colors">Journal</Link>
-              <Link to="/contact" className="hover:text-[#D4B475] transition-colors">Contact</Link>
-            </nav>
-            <div className="flex items-center gap-4 text-xs text-[#C7C0B4]">
-              <a
-                href="https://www.instagram.com/scentsobsession1/"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Instagram"
-                className="grid size-8 place-items-center rounded-full border border-[#F5EFE6]/20 hover:border-[#D4B475] hover:text-[#D4B475] transition-colors"
-              >
-                IG
-              </a>
-              <a
-                href="https://www.facebook.com/share/1Dy9wxYzz8/?mibextid=wwXIfr"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Facebook"
-                className="grid size-8 place-items-center rounded-full border border-[#F5EFE6]/20 hover:border-[#D4B475] hover:text-[#D4B475] transition-colors"
-              >
-                FB
-              </a>
-              <a
-                href="https://www.tiktok.com/@scents.obsession?_r=1&_t=ZS-9BEpnNoOUku"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="TikTok"
-                className="grid size-8 place-items-center rounded-full border border-[#F5EFE6]/20 hover:border-[#D4B475] hover:text-[#D4B475] transition-colors"
-              >
-                TT
-              </a>
-            </div>
-          </div>
-
-          {/* Newsletter */}
-          <form
-            className="w-full max-w-sm md:ml-auto"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (email.trim()) setDone(true);
-            }}
-          >
-            <p className="text-xs font-medium tracking-wider uppercase text-[#E5DDD0] mb-3">
-              Subscribe to our newsletter
-            </p>
-            <div className="flex items-center rounded-full bg-[#F5EFE6] p-1 pl-4">
-              <label className="sr-only" htmlFor="footer-email">
-                Your Email Address
-              </label>
-              <input
-                id="footer-email"
-                type="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Your Email Address"
-                className="min-w-0 flex-1 bg-transparent text-xs text-[#1C2A1E] outline-hidden placeholder:text-[#7A7165]"
-              />
-              <button
-                type="submit"
-                aria-label="Subscribe"
-                className="grid size-8 shrink-0 place-items-center rounded-full bg-[#1C2A1E] text-[#F5EFE6] hover:bg-[#2A3F2D] transition-colors cursor-pointer"
-              >
-                <ArrowRight className="size-3.5" />
-              </button>
-            </div>
-            {done ? <p className="mt-2.5 text-xs text-[#D4B475]">Welcome to The Scent Obsession inner circle.</p> : null}
-          </form>
         </div>
-      </div>
-
-      {/* Bottom Legal Bar */}
-      <div className="border-t border-[#F5EFE6]/10 py-5 px-5 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-[1400px] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#A8A095]">
-          <p>© {new Date().getFullYear()} The Scent Obsession. All rights reserved.</p>
-          <div className="flex items-center gap-5">
-            <Link to="/about" className="hover:text-[#F5EFE6] transition-colors">Privacy Policy</Link>
-            <Link to="/about" className="hover:text-[#F5EFE6] transition-colors">Terms &amp; Conditions</Link>
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          {groups.map((group) => (
+            <div key={group[0]}>
+              <h3 className="editorial-label text-foreground">{group[0]}</h3>
+              <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+                {group.slice(1).map((item) => (
+                  <li key={item}>
+                    <Link className="focus-veloura hover:text-foreground" to={linkForFooter(item)}>
+                      {item}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <form
+          className="lg:max-w-sm"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (email.trim()) setDone(true);
+          }}
+        >
+          <h3 className="font-display text-3xl">JOIN THE VELOURA LIST</h3>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            Get first access to new collections, exclusive drops and stories from VEL0URA APPAREL.
+          </p>
+          <div className="mt-6 flex gap-2 border-b border-border pb-2">
+            <label className="sr-only" htmlFor="footer-email">
+              Email address
+            </label>
+            <input
+              id="footer-email"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="Email address"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground focus-veloura"
+            />
+            <Button type="submit" variant="ghost" size="sm">
+              Subscribe
+            </Button>
           </div>
+          {done ? <p className="mt-3 text-sm text-sage">You are now part of the VEL0URA APPAREL world.</p> : null}
+        </form>
+      </div>
+      <div className="border-t border-border/60 py-6 px-5 sm:px-8 lg:px-12 bg-secondary/70">
+        <div className="mx-auto max-w-[1500px] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+          <p>© {new Date().getFullYear()} VEL0URA APPAREL. All rights reserved.</p>
+          <p className="flex items-center gap-1.5 font-medium">
+            <span>Powered by</span>
+            <a
+              href="https://amenterprise.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-foreground hover:text-sage transition-colors underline underline-offset-4 tracking-wide"
+            >
+              AM Enterprises
+            </a>
+          </p>
         </div>
       </div>
     </footer>
@@ -221,681 +203,197 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
 function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const home = pathname === "/";
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 40);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const activeDepartment = useRouterState({ select: state => state.location.search['department'] });
+  const home = pathname === '/';
+  useEffect(() => { const update = () => setScrolled(window.scrollY > 48); update(); window.addEventListener('scroll', update, { passive: true }); return () => window.removeEventListener('scroll', update); }, []);
   useEffect(() => setMobileOpen(false), [pathname]);
   const { openSearch, openCart, cartCount, wishlist } = useVelouraStore();
-
+  const { data: settingsData } = useSettings();
   const navItems = [
-    { label: "Home", to: "/" as const },
-    { label: "Shop", to: "/shop" as const },
-    { label: "Our Story", to: "/about" as const },
-    { label: "Journal", to: "/journal" as const },
-    { label: "Contact", to: "/contact" as const },
+    ...SHOP_DEPARTMENTS.map(department => ({ label: department, to: '/shop' as const, search: { department }, icon: department === 'Mens' ? Home : ShoppingBag })),
+    { label: 'Orders', to: '/track' as const, icon: PackageCheck },
+    { label: 'Wishlist', to: '/wishlist' as const, icon: Heart },
+    { label: 'Account', to: '/account' as const, icon: UserRound },
   ];
+  return <header className={`store-header relative z-40 ${home ? 'header-home' : 'header-page'} ${scrolled ? 'is-scrolled' : ''}`}>
+    <div className="announcement bg-primary px-4 py-2 text-center text-primary-foreground font-semibold tracking-wider text-[11px] uppercase">
+      {storeConfig.announcement}
+    </div>
+    <nav aria-label="Main navigation" className="nav-shell">
+      {/* ─── DESKTOP VIEW (xl: Left Logo, Center Nav Links, Right Actions) ─── */}
+      <div className="hidden xl:flex items-center justify-between w-full gap-4">
+        {/* Left: Brand Logo */}
+        <Link to="/" aria-label="VELOURA home" className="nav-logo focus-veloura shrink-0 flex items-center justify-start">
+          <Logo />
+        </Link>
 
-  return (
-    <header
-      className={`sticky top-0 z-40 w-full transition-all duration-300 ${
-        home && !scrolled
-          ? "bg-[#F5EFE6]/85 backdrop-blur-md border-b border-[#1C2A1E]/5"
-          : "bg-[#FAF6F0]/95 backdrop-blur-md border-b border-[#1C2A1E]/10 shadow-xs"
-      }`}
-    >
-      <nav aria-label="Main navigation" className="mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-4">
-        {/* ─── DESKTOP VIEW ─── */}
-        <div className="hidden xl:flex items-center justify-between w-full gap-4">
-          <Link to="/" aria-label="The Scent Obsession home" className="focus-veloura shrink-0 flex items-center justify-start">
+        {/* Center: Navigation Links */}
+        <div className="flex items-center justify-center gap-1.5 mx-auto">
+          {navItems.map(item => (
+            <Link key={item.label} to={item.to} search={'search' in item ? item.search : {}} aria-current={pathname === '/shop' && activeDepartment === item.label ? 'page' : undefined} className="nav-item-link inline-flex items-center gap-1.5">
+              <span>{item.label}</span>
+              {item.label === 'Wishlist' && wishlist.length > 0 && (
+                <span className="ml-0.5 grid size-4 place-items-center rounded-full bg-primary text-[9px] text-primary-foreground font-bold">
+                  {wishlist.length}
+                </span>
+              )}
+            </Link>
+          ))}
+        </div>
+
+        {/* Right: Actions */}
+        <div className="nav-actions flex shrink-0 items-center justify-end gap-1.5">
+          <CurrencySelector className="mr-1" />
+          <Button variant="ghost" size="icon" onClick={openSearch} aria-label="Search VELOURA" className="nav-icon-btn">
+            <Search className="size-4" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={openCart} aria-label={`Open cart, ${cartCount} items`} className="relative nav-icon-btn">
+            <ShoppingBag className="size-4" />
+            {cartCount ? <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-primary text-[9px] text-primary-foreground font-bold">{cartCount}</span> : null}
+          </Button>
+        </div>
+      </div>
+
+      {/* ─── MOBILE VIEW (< xl: Left Menu + Search, Center Logo, Right MapPin + Cart) ─── */}
+      <div className="flex xl:hidden items-center justify-between w-full h-full gap-2">
+        {/* Left: Menu button + Search button */}
+        <div className="flex items-center gap-0.5 shrink-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="menu-toggle nav-icon-btn size-10"
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu className="size-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={openSearch}
+            aria-label="Search VELOURA"
+            className="nav-icon-btn size-10"
+          >
+            <Search className="size-5" />
+          </Button>
+        </div>
+
+        {/* Center: Big Prominent Logo */}
+        <Link to="/" aria-label="VELOURA home" className="nav-logo focus-veloura flex items-center justify-center py-1 flex-1 min-w-0 text-center">
+          <Logo className="text-[28px] sm:text-[34px] tracking-[0.22em]" />
+        </Link>
+
+        {/* Right: MapPin (Location/Track) + Cart */}
+        <div className="flex items-center justify-end gap-0.5 shrink-0">
+          <Button asChild variant="ghost" size="icon" className="nav-icon-btn size-10" aria-label="Track order and location">
+            <Link to="/track">
+              <MapPin className="size-5" />
+            </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={openCart}
+            aria-label={`Open cart, ${cartCount} items`}
+            className="relative nav-icon-btn size-10"
+          >
+            <ShoppingBag className="size-5" />
+            {cartCount ? (
+              <span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-primary text-[9px] text-primary-foreground font-bold">
+                {cartCount}
+              </span>
+            ) : null}
+          </Button>
+        </div>
+      </div>
+    </nav>
+    <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+      <SheetContent side="right" className="w-[85vw] max-w-[340px] p-0 flex flex-col justify-between bg-background border-l border-border z-50">
+        <SheetTitle className="sr-only">VELOURA menu</SheetTitle>
+        <div className="flex flex-col h-full overflow-y-auto p-6">
+          <div className="flex items-center justify-center pb-4 border-b border-border">
             <Logo />
-          </Link>
-
-          <div className="flex items-center justify-center gap-8 mx-auto">
-            {navItems.map((item) => {
-              const active = pathname === item.to;
-              return (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  className={`text-[13px] tracking-[0.06em] transition-colors pb-1 ${
-                    active
-                      ? "text-[#1C2A1E] font-semibold border-b border-[#1C2A1E]"
-                      : "text-[#4A433A] hover:text-[#1C2A1E]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2">
-            <CurrencySelector className="mr-1" />
-            <Button variant="ghost" size="icon" onClick={openSearch} aria-label="Search fragrances" className="text-[#1C2A1E] hover:bg-[#1C2A1E]/5">
-              <Search className="size-4" />
+          <div className="mt-4">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Currency & Region</p>
+            <CurrencySelector className="w-full" />
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Button variant="outline" size="sm" onClick={() => { setMobileOpen(false); openSearch(); }} className="gap-2">
+              <Search className="size-4" /> Search
             </Button>
-            <Button asChild variant="ghost" size="icon" aria-label="Account" className="text-[#1C2A1E] hover:bg-[#1C2A1E]/5">
-              <Link to="/account">
-                <UserRound className="size-4" />
-              </Link>
+            <Button variant="outline" size="sm" onClick={() => { setMobileOpen(false); openCart(); }} className="gap-2">
+              <ShoppingBag className="size-4" /> Bag ({cartCount})
             </Button>
-            <Button asChild variant="ghost" size="icon" aria-label="Wishlist" className="relative text-[#1C2A1E] hover:bg-[#1C2A1E]/5">
-              <Link to="/wishlist">
-                <Heart className="size-4" />
-                {wishlist.length > 0 && (
-                  <span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-[#1C2A1E] text-[9px] text-[#F5EFE6] font-bold">
+          </div>
+
+          <div className="mt-5 flex flex-col divide-y divide-border/60">
+            {navItems.map(item => { const { label, to, icon: Icon } = item; return (
+              <Link
+                key={label}
+                to={to}
+                search={'search' in item ? item.search : {}}
+                onClick={() => setMobileOpen(false)}
+                className="py-3 px-3 rounded-lg text-[15px] font-bold tracking-wide sheet-nav-link transition-all flex items-center justify-between"
+              >
+                <span className="flex items-center gap-3">
+                  <Icon className="size-4 text-muted-foreground" />
+                  <span>{label}</span>
+                </span>
+                {label === 'Wishlist' && wishlist.length > 0 && (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-primary text-primary-foreground font-bold">
                     {wishlist.length}
                   </span>
                 )}
               </Link>
-            </Button>
-            <Button variant="ghost" size="icon" onClick={openCart} aria-label={`Open bag, ${cartCount} items`} className="relative text-[#1C2A1E] hover:bg-[#1C2A1E]/5">
-              <ShoppingBag className="size-4" />
-              <span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-[#1C2A1E] text-[9px] text-[#F5EFE6] font-bold">
-                {cartCount}
-              </span>
-            </Button>
+            ); })}
+            <Link to="/contact" onClick={() => setMobileOpen(false)} className="py-3 px-3 rounded-lg text-[15px] font-bold sheet-nav-link transition-all">
+              Contact Concierge
+            </Link>
+          </div>
+
+          <div className="mt-auto pt-6 border-t border-border/60 text-xs text-muted-foreground flex flex-col gap-1.5">
+            <p className="font-semibold text-foreground">VELOURA APPAREL</p>
+            <p className="text-[11px]">Modern Men's Luxury & Couture</p>
+            <a href="https://wa.me/923173712950" target="_blank" rel="noreferrer" className="text-sage font-semibold flex items-center gap-1.5 mt-1">
+              💬 WhatsApp Concierge
+            </a>
           </div>
         </div>
-
-        {/* ─── MOBILE VIEW ─── */}
-        <div className="flex xl:hidden items-center justify-between w-full h-full gap-2">
-          <div className="flex items-center gap-0.5 shrink-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-10 text-[#1C2A1E]"
-              aria-label="Open menu"
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen(true)}
-            >
-              <Menu className="size-5" />
-            </Button>
-            <Button variant="ghost" size="icon" onClick={openSearch} aria-label="Search" className="size-10 text-[#1C2A1E]">
-              <Search className="size-5" />
-            </Button>
-          </div>
-
-          <Link to="/" aria-label="The Scent Obsession home" className="focus-veloura flex items-center justify-center py-1 flex-1 min-w-0 text-center">
-            <Logo />
-          </Link>
-
-          <div className="flex items-center justify-end gap-0.5 shrink-0">
-            <Button asChild variant="ghost" size="icon" className="size-10 text-[#1C2A1E]" aria-label="Track order">
-              <Link to="/track">
-                <MapPin className="size-5" />
-              </Link>
-            </Button>
-            <Button variant="ghost" size="icon" onClick={openCart} aria-label={`Open bag, ${cartCount} items`} className="relative size-10 text-[#1C2A1E]">
-              <ShoppingBag className="size-5" />
-              {cartCount ? (
-                <span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-[#1C2A1E] text-[9px] text-[#F5EFE6] font-bold">
-                  {cartCount}
-                </span>
-              ) : null}
-            </Button>
-          </div>
-        </div>
-      </nav>
-
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="right" className="w-[85vw] max-w-[340px] p-0 flex flex-col justify-between bg-[#FAF6F0] border-l border-[#1C2A1E]/10 z-50">
-          <SheetTitle className="sr-only">The Scent Obsession menu</SheetTitle>
-          <div className="flex flex-col h-full overflow-y-auto p-6">
-            <div className="flex items-center justify-center pb-4 border-b border-[#1C2A1E]/10">
-              <Logo />
-            </div>
-
-            <div className="mt-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#6E6559] mb-1.5">Currency</p>
-              <CurrencySelector className="w-full" />
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button variant="outline" size="sm" onClick={() => { setMobileOpen(false); openSearch(); }} className="gap-2">
-                <Search className="size-4" /> Search
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => { setMobileOpen(false); openCart(); }} className="gap-2">
-                <ShoppingBag className="size-4" /> Bag ({cartCount})
-              </Button>
-            </div>
-
-            <div className="mt-5 flex flex-col divide-y divide-[#1C2A1E]/10">
-              {navItems.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  onClick={() => setMobileOpen(false)}
-                  className="py-3.5 px-2 text-[15px] font-medium text-[#1C2A1E] hover:text-[#9E7E43] transition-colors flex items-center justify-between"
-                >
-                  <span>{item.label}</span>
-                  <ArrowRight className="size-4 text-[#9E7E43]" />
-                </Link>
-              ))}
-              <Link to="/wishlist" onClick={() => setMobileOpen(false)} className="py-3.5 px-2 text-[15px] font-medium text-[#1C2A1E] flex items-center justify-between">
-                <span>Wishlist</span>
-                {wishlist.length > 0 && <span className="text-xs px-2 py-0.5 rounded-full bg-[#1C2A1E] text-[#F5EFE6]">{wishlist.length}</span>}
-              </Link>
-              <Link to="/account" onClick={() => setMobileOpen(false)} className="py-3.5 px-2 text-[15px] font-medium text-[#1C2A1E]">
-                My Account
-              </Link>
-            </div>
-
-            <div className="mt-auto pt-6 border-t border-[#1C2A1E]/10 text-xs text-[#6E6559] flex flex-col gap-1.5">
-              <p className="font-semibold text-[#1C2A1E]">THE SCENT OBSESSION</p>
-              <p className="text-[11px]">Luxury Arabic &amp; Signature Fragrances</p>
-              <a href="https://wa.me/+601167679688" target="_blank" rel="noreferrer" className="text-[#1C2A1E] font-semibold flex items-center gap-1.5 mt-1 hover:underline">
-                WhatsApp: +60 11-6767 9688
-              </a>
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
-    </header>
-  );
+      </SheetContent>
+    </Sheet>
+  </header>;
 }
 
 export function HomePage() {
   const { data: productsData } = useProducts();
-  const { addToCart, openCart } = useVelouraStore();
-  const [testimonialIdx, setTestimonialIdx] = useState(0);
-  const [scentFilter, setScentFilter] = useState<string>("All");
-
   const liveProducts = productsData?.products?.map(fromBackend) ?? [];
-  const featuredFragrances = liveProducts.filter((p) => p.featured).slice(0, 4);
-  const newArrivalItems = liveProducts.filter((p) => p.newArrival).slice(0, 8);
-  const bestSellerItems = liveProducts.filter((p) => p.bestSeller || p.featured).slice(0, 8);
-  const activeTestimonial = testimonials[testimonialIdx] ?? testimonials[0]!;
-  const matchedByScent = (scentFilter === "All"
-    ? liveProducts
-    : liveProducts.filter((p) => p.mood.toLowerCase() === scentFilter.toLowerCase())
-  ).slice(0, 4);
-
-  const handleQuickCart = (p: Product) => {
-    addToCart(p, p.colors[0] ?? "Gold", p.sizes[0] ?? "50ml", 1);
-    openCart();
-  };
-
+  const newArrivalItems = liveProducts.filter(p => p.newArrival).slice(0, 8);
+  const bestSellerItems = liveProducts.filter(p => p.bestSeller || p.featured).slice(0, 8);
+  const budgetItems     = liveProducts.filter(p => p.price < 5000).slice(0, 4);
   return (
-    <main className="home-page bg-background text-foreground overflow-x-clip">
-      <section className="perfume-hero relative isolate flex overflow-hidden bg-primary text-primary-foreground">
-        <img
-          src={campaignImages.one}
-          alt="A golden signature fragrance displayed in warm afternoon light"
-          width={1200}
-          height={896}
-          fetchPriority="high"
-          className="perfume-hero-image absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="perfume-hero-scrim absolute inset-0" aria-hidden="true" />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1500px] flex-1 flex-col justify-end px-5 pb-12 pt-28 sm:px-8 sm:pb-16 lg:justify-center lg:px-12 lg:pb-12">
-          <div className="perfume-hero-copy max-w-2xl">
-            <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-primary-foreground/80 sm:text-xs">
-              <span className="h-px w-8 bg-primary-foreground/60" />
-              The signature fragrance edit
-            </p>
-            <h1 className="mt-5 max-w-xl font-display text-5xl font-normal leading-[0.94] sm:text-7xl lg:text-8xl">
-              More than a <span className="block italic">fragrance.</span>
-            </h1>
-            <p className="mt-5 font-display text-xl sm:text-2xl">A signature of elegance.</p>
-            <p className="mt-3 max-w-lg text-sm leading-6 text-primary-foreground/85 sm:text-base sm:leading-7">
-              Discover Arabic, floral and woody scents composed to leave a lasting impression.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-5">
-              <Magnetic>
-                <Button asChild size="lg" variant="secondary" className="home-hero-cta h-12 rounded-full px-7 text-xs font-semibold uppercase tracking-[0.14em] shadow-lg sm:px-8">
-                  <Link to="/shop">
-                    Discover the collection <ArrowRight className="size-4" />
-                  </Link>
-                </Button>
-              </Magnetic>
-              <Link to="/collections" className="home-hero-text-link inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground/90">
-                Explore collections <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
-          </div>
-          <div className="home-hero-caption mt-10 flex items-center justify-between border-t border-primary-foreground/25 pt-4 text-[10px] uppercase tracking-[0.2em] text-primary-foreground/75 sm:mt-12">
-            <span>Composed for your presence</span>
-            <span className="hidden sm:inline">The Scent Obsession · Fragrances</span>
-          </div>
-        </div>
-      </section>
-
+    <main>
+      <HeroCarousel />
       <TrustStrip />
-
-      {/* ══ 2. SCENT FAMILIES ARCH STRIP (5 Columns) ═══════════════════════════════ */}
-      <section className="home-family-section mx-auto max-w-[1500px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
-        <div className="home-section-heading mb-8 flex items-end justify-between gap-4 sm:mb-10">
-          <div>
-            <p className="editorial-label">Explore by mood</p>
-            <h2 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">Find your signature.</h2>
-          </div>
-          <Link to="/shop" className="hidden shrink-0 items-center gap-2 pb-1 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground sm:inline-flex">
-            Shop all scents <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
-        <div className="home-family-grid">
-          {scentFamilies.map((scent) => (
-            <Link
-              key={scent.slug}
-              to="/shop"
-              className="home-family-card group"
-            >
-              <div className="home-family-image">
-                <img
-                  src={scent.image}
-                  alt={scent.name}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-              <span className="mt-3 flex items-center justify-between gap-2">
-                <span className="font-display text-xl sm:text-2xl">{scent.name}</span>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-foreground" />
-              </span>
-              <span className="mt-1 block text-xs text-muted-foreground">{scent.desc}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ══ 3. FEATURED FRAGRANCES ("OUR SIGNATURE SCENTS") ════════════════════════ */}
-      <section className="home-featured-section mx-auto max-w-[1500px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
-        <div className="relative mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:mb-10">
-          <div>
-            <p className="editorial-label">Our signature scents</p>
-            <h2 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">Featured fragrances</h2>
-          </div>
-          <Link
-            to="/shop"
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <span>View all</span>
-            <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
-
-        <div className="home-featured-grid grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {featuredFragrances.map((p, i) => {
-            const badge = p.bestSeller ? "Best Seller" : p.newArrival ? "New" : p.salePrice ? "Sale" : null;
-            return (
-              <div
-                key={p.id}
-                className="home-featured-card group relative flex min-w-0 flex-col"
-              >
-                {badge && (
-                  <span className="absolute left-3 top-3 z-10 rounded-full bg-primary px-3 py-1 text-[10px] font-semibold tracking-wider text-primary-foreground">
-                    {badge}
-                  </span>
-                )}
-
-                <Link
-                  to="/product/$slug"
-                  params={{ slug: p.slug }}
-                  className="home-featured-photo block w-full overflow-hidden bg-muted"
-                >
-                  <img
-                    src={p.images[0]}
-                    alt={p.name}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                </Link>
-
-                <div className="mt-3 flex w-full items-end justify-between gap-2 sm:mt-4">
-                  <div className="text-left min-w-0">
-                    <Link
-                      to="/product/$slug"
-                      params={{ slug: p.slug }}
-                      className="block truncate font-display text-base transition-colors hover:text-accent sm:text-xl"
-                    >
-                      {p.name}
-                    </Link>
-                    <div className="mt-1 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                      <span>{formatPrice(productPrice(p))}</span>
-                      {p.salePrice && (
-                        <span className="text-xs line-through">{formatPrice(p.price)}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleQuickCart(p)}
-                    aria-label={`Add ${p.name} to bag`}
-                    className="home-quick-add grid size-9 shrink-0 place-items-center rounded-full border border-border bg-background text-foreground transition-colors"
-                  >
-                    <ShoppingCart className="size-4" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {featuredFragrances[0] && (
-        <section className="home-scent-spotlight relative mx-5 my-3 overflow-hidden bg-primary text-primary-foreground sm:mx-8 lg:mx-12">
-          <img
-            src={featuredFragrances[0].images[0] ?? campaignImages.one}
-            alt={featuredFragrances[0].name}
-            width={1200}
-            height={900}
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-primary/70" />
-          <div className="relative grid min-h-[360px] items-end gap-6 p-6 sm:min-h-[420px] sm:p-10 lg:min-h-[480px] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:p-14">
-            <div className="max-w-xl">
-              <p className="editorial-label text-primary-foreground/75">A scent to remember</p>
-              <h2 className="mt-3 font-display text-4xl leading-tight sm:text-6xl">{featuredFragrances[0].name}</h2>
-              <p className="mt-4 max-w-lg text-sm leading-6 text-primary-foreground/80 sm:text-base sm:leading-7">{featuredFragrances[0].description}</p>
-              <Button asChild variant="secondary" className="mt-6 rounded-full px-6">
-                <Link to="/product/$slug" params={{ slug: featuredFragrances[0].slug }}>
-                  Discover this fragrance <ArrowRight />
-                </Link>
-              </Button>
-            </div>
-            <p className="font-display text-2xl sm:text-3xl">{formatPrice(productPrice(featuredFragrances[0]))}</p>
-          </div>
-        </section>
-      )}
-
-      {/* ══ 5. OUR STORY + WHAT OUR CLIENTS SAY ═══════════════════════════════════ */}
-      <section className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 lg:px-12">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-          {/* Left: Our Story */}
-          <div className="grid sm:grid-cols-[0.9fr_1.1fr] gap-6 items-center bg-[#FAF6F0] rounded-2xl p-5 sm:p-6 border border-[#1C2A1E]/8">
-            <div className="aspect-[3/4] overflow-hidden rounded-xl bg-[#EAE0D2]">
-              <img
-                src={storyImage}
-                alt="Crafted with Passion"
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
-                <span className="h-[1px] w-6 bg-[#8C7A64]" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#6E6559]">
-                  Our Story
-                </span>
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl leading-tight text-[#1C2A1E]">
-                Crafted with care, made to be remembered
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#6E6559]">
-                The Scent Obsession is more than a fragrance house — it&apos;s an unforgettable impression. A blend of Arabic tradition, fine artistry, and timeless elegance.
-              </p>
-              <Link
-                to="/about"
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1C2A1E] px-6 py-2.5 text-xs font-semibold tracking-wider text-[#F5EFE6] hover:bg-[#2A3F2D] transition-colors"
-              >
-                <span>Our Story</span>
-                <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Right: What Our Clients Say */}
-          <div className="rounded-2xl bg-[#FAF6F0] p-7 sm:p-10 border border-[#1C2A1E]/8 text-center flex flex-col items-center justify-center">
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <span className="h-[1px] w-10 bg-[#1C2A1E]/20" />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#6E6559]">
-                What Our Clients Say
-              </span>
-              <span className="h-[1px] w-10 bg-[#1C2A1E]/20" />
-            </div>
-
-            <span className="font-display text-5xl leading-none text-[#C9A96E] select-none">“</span>
-
-            <p className="mt-2 max-w-md font-display italic text-xl sm:text-2xl text-[#1C2A1E] leading-relaxed">
-              &ldquo;{activeTestimonial.text}&rdquo;
-            </p>
-
-            <p className="mt-4 text-xs font-semibold tracking-wider text-[#4A433A]">
-              — {activeTestimonial.name}, <span className="font-normal text-[#8C7A64]">{activeTestimonial.location}</span>
-            </p>
-
-            <div className="mt-3 flex items-center gap-1 text-[#C9A96E]">
-              {Array.from({ length: activeTestimonial.rating }).map((_, idx) => (
-                <Star key={idx} className="size-4 fill-[#C9A96E]" />
-              ))}
-            </div>
-
-            {/* Testimonial Dots */}
-            <div className="mt-5 flex items-center gap-2">
-              {testimonials.map((t, idx) => (
-                <button
-                  key={t.name}
-                  type="button"
-                  aria-label={`View review from ${t.name}`}
-                  onClick={() => setTestimonialIdx(idx)}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    testimonialIdx === idx ? "w-6 bg-[#1C2A1E]" : "w-2 bg-[#1C2A1E]/25 hover:bg-[#1C2A1E]/45"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ══ 6. CURATED COLLECTIONS BANNER GRID (from thescentobsession.com) ════════ */}
-      <section className="bg-[#EDE4D8]/60 py-16">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6E6559]">
-                Explore By Collection
-              </span>
-              <h2 className="mt-1 font-display text-4xl sm:text-5xl font-normal text-[#1C2A1E]">
-                Curated Collections
-              </h2>
-            </div>
-            <Link to="/collections" className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#1C2A1E] hover:text-[#8A6D3B]">
-              View All Collections <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {collectionsData.map((col) => (
-              <Link
-                key={col.slug}
-                to="/shop"
-                className="group relative overflow-hidden rounded-2xl aspect-[3/4] bg-[#1C2A1E] shadow-md"
-              >
-                <img
-                  src={col.image}
-                  alt={col.name}
-                  className="h-full w-full object-cover opacity-85 transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#142217] via-[#142217]/30 to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 text-[#F5EFE6]">
-                  <h3 className="font-display text-2xl">{col.name}</h3>
-                  <p className="mt-1 text-xs text-[#D5CFC5] line-clamp-2">{col.description}</p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#D4B475]">
-                    Explore <ArrowRight className="size-3" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ══ 7. BEST SELLERS & NEW ARRIVALS TABBED SHELF ═══════════════════════════ */}
-      {(bestSellerItems.length > 0 || newArrivalItems.length > 0) && (
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
-          <BestSellersShelf products={bestSellerItems} newItems={newArrivalItems} />
-        </div>
-      )}
-
-      {/* ══ 8. INTERACTIVE SCENT FINDER (NEW SECTION) ═════════════════════════════ */}
-      <section className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 lg:px-12">
-        <div className="rounded-3xl bg-[#FAF6F0] border border-[#1C2A1E]/10 p-6 sm:p-10 shadow-xs">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6E6559]">
-                Personalized Scent Match
-              </span>
-              <h2 className="mt-1 font-display text-3xl sm:text-4xl font-normal text-[#1C2A1E]">
-                Find Your Signature Scent
-              </h2>
-              <p className="mt-2 text-sm text-[#6E6559] max-w-lg">
-                Select a fragrance family below to explore perfumes crafted around your preferred notes and mood.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {["All", "Oriental", "Floral", "Woody", "Citrus", "Fresh"].map((moodName) => (
-                <button
-                  key={moodName}
-                  type="button"
-                  onClick={() => setScentFilter(moodName)}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold tracking-wider transition-all cursor-pointer ${
-                    scentFilter === moodName
-                      ? "bg-[#1C2A1E] text-[#F5EFE6] shadow-xs"
-                      : "bg-[#EDE4D8] text-[#4A433A] hover:bg-[#E2D4C3]"
-                  }`}
-                >
-                  {moodName}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {matchedByScent.map((p) => (
-              <div
-                key={p.id}
-                className="group flex flex-col justify-between rounded-2xl bg-[#F5EFE6] p-4 border border-[#1C2A1E]/8 hover:shadow-md transition-all"
-              >
-                <div>
-                  <Link to="/product/$slug" params={{ slug: p.slug }} className="block aspect-[4/3.6] overflow-hidden rounded-xl bg-[#EAE0D2]">
-                    <img src={p.images[0]} alt={p.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
-                  </Link>
-                  <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A6D3B]">{p.mood} · {p.fit}</p>
-                  <Link to="/product/$slug" params={{ slug: p.slug }} className="mt-1 block font-display text-xl text-[#1C2A1E] hover:text-[#8A6D3B]">
-                    {p.name}
-                  </Link>
-                  <p className="mt-1 text-xs text-[#6E6559] line-clamp-2">{p.material}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[#1C2A1E]/8 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#1C2A1E]">{formatPrice(productPrice(p))}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleQuickCart(p)}
-                    className="rounded-full bg-[#1C2A1E] px-4 py-1.5 text-[11px] font-semibold text-[#F5EFE6] hover:bg-[#2A3F2D] transition-colors cursor-pointer"
-                  >
-                    Add to Bag
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ══ 9. FRAGRANCE NOTES PYRAMID & CRAFTSMANSHIP (NEW SECTION) ══════════════ */}
-      <section className="bg-[#172419] text-[#F5EFE6] py-16">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#D4B475]">
-              The Art of Perfumery
-            </span>
-            <h2 className="mt-2 font-display text-4xl sm:text-5xl font-normal text-[#F5EFE6]">
-              Crafted in Three Layers
-            </h2>
-            <p className="mt-3 text-sm text-[#C7C0B4]">
-              Every bottle is blended with high-concentration perfume oils for 12+ hours of lasting sillage.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                step: "01 · TOP NOTES",
-                title: "First Impression",
-                notes: "Bergamot · Saffron · Cardamom · Zesty Lemon",
-                desc: "Bright, sparkling botanicals that greet you in the first 15 minutes with instant radiance.",
-              },
-              {
-                step: "02 · HEART NOTES",
-                title: "The Soul of the Scent",
-                notes: "Damask Rose · White Jasmine · Peony · Iris",
-                desc: "Lush floral and spicy accords that bloom on warm skin and define your signature aura.",
-              },
-              {
-                step: "03 · BASE NOTES",
-                title: "Unforgettable Trail",
-                notes: "Royal Oud · Warm Amber · Sandalwood · Musk",
-                desc: "Deep, resinous woods and ambergris that linger gracefully from morning until midnight.",
-              },
-            ].map((layer) => (
-              <div key={layer.step} className="rounded-2xl border border-[#D4B475]/25 bg-[#1E2F21] p-7">
-                <span className="text-[10px] font-bold tracking-[0.25em] text-[#D4B475]">{layer.step}</span>
-                <h3 className="mt-2 font-display text-2xl text-[#F5EFE6]">{layer.title}</h3>
-                <p className="mt-2 text-xs font-medium text-[#D4B475]/90">{layer.notes}</p>
-                <p className="mt-3 text-sm leading-relaxed text-[#C7C0B4]">{layer.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ══ 10. SHOP BY OCCASION + WHATSAPP CONCIERGE BANNER (NEW SECTION) ════════ */}
-      <section className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 lg:px-12">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
-          {[
-            { title: "Evening & Date Night", sub: "Warm oud, amber & bold spices", img: campaignImages.four, tag: "9 PM Night Out" },
-            { title: "Everyday Elegance", sub: "Crisp citrus, white tea & clean musk", img: scentFamilies[2]!.image, tag: "Citrus Bloom" },
-            { title: "Weddings & Festive", sub: "Regal Arabic & damask rose blends", img: scentFamilies[0]!.image, tag: "Oud Royale" },
-            { title: "Luxury Gifting", sub: "Curated discovery & gift boxes", img: collectionsData[1]!.image, tag: "Asad 4×25ml" },
-          ].map((occ) => (
-            <Link key={occ.title} to="/shop" className="group rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#1C2A1E]/10 hover:shadow-md transition-all">
-              <div className="aspect-[16/10] overflow-hidden bg-[#EAE0D2]">
-                <img src={occ.img} alt={occ.title} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
-              </div>
-              <div className="p-5">
-                <span className="text-[10px] uppercase tracking-[0.2em] text-[#8A6D3B] font-semibold">Featured: {occ.tag}</span>
-                <h3 className="mt-1 font-display text-2xl text-[#1C2A1E]">{occ.title}</h3>
-                <p className="mt-1 text-xs text-[#6E6559]">{occ.sub}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {/* VIP WhatsApp Concierge */}
-        <div className="rounded-2xl bg-[#EDE4D8] border border-[#1C2A1E]/10 p-7 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#8A6D3B]">Personal Scent Concierge</span>
-            <h3 className="mt-1 font-display text-3xl text-[#1C2A1E]">Need Help Choosing a Fragrance or Gift?</h3>
-            <p className="mt-1.5 text-sm text-[#6E6559]">
-              Chat directly with our fragrance specialists on WhatsApp for personalized recommendations and gift wrapping.
-            </p>
-          </div>
-          <a
-            href="https://wa.me/+601167679688"
-            target="_blank"
-            rel="noreferrer"
-            className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#1C2A1E] px-7 py-3.5 text-xs font-semibold tracking-wider text-[#F5EFE6] hover:bg-[#2A3F2D] transition-colors"
-          >
-            <span>Chat on WhatsApp</span>
-            <ArrowRight className="size-3.5" />
-          </a>
-        </div>
-      </section>
-
-      {/* ══ 11. FRAGRANCE JOURNAL ═══════════════════════════════════════════════ */}
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
-        <JournalPreview />
-      </div>
+      <CategorySection liveProducts={liveProducts} />
+      {newArrivalItems.length > 0 && <NewArrivalsShelf products={newArrivalItems} />}
+      <SaleBanner />
+      {bestSellerItems.length > 0 && <BestSellersShelf products={bestSellerItems} newItems={newArrivalItems} />}
+      <FeaturedCampaignJackets />
+      <DealsShowcase />
+      <CollectionsStrip />
+      {budgetItems.length > 0 && <BudgetSection products={budgetItems} />}
+      <MensOutfitsSection />
+      <BrandStorySection />
+      <JournalPreview />
+      <HomeDeals />
+      <ShoppingConfidence />
+      <BuildYourLook liveProducts={liveProducts} />
+      <NewsletterBand />
     </main>
   );
 }
@@ -903,22 +401,40 @@ function TrustStrip() {
   const { data } = useSettings();
   const freeAbove = data?.payment?.free_delivery_above ?? storeConfig.freeShippingThreshold;
   const items: [React.ElementType, string, string][] = [
-    [Truck,       "Free delivery",      `From ${formatPrice(freeAbove)} on all orders`],
-    [Sparkles,    "Find your notes",    "Floral, woody and Arabic blends"],
-    [ShieldCheck, "Cash on delivery",   "Available at checkout"],
-    [PackageCheck,"Gift-ready scents",  "A fragrance for every occasion"],
+    [Truck,       "Free delivery",     `From ${formatPrice(freeAbove)} on all orders`],
+    [RotateCcw,   "Size guides",       "Measurements on every product"],
+    [ShieldCheck, "Cash on Delivery",  "Available nationwide"],
+    [Sparkles,    "Exclusive offers",  "Members get first access"],
   ];
   return (
-    <section aria-label="Shopping benefits" className="trust-ribbon border-y border-border bg-secondary">
-      <div className="trust-ribbon-track" aria-hidden="true">
-        {[...items, ...items].map(([Icon, label, sub], idx) => (
-          <div key={`${label}-${idx}`} className="trust-ribbon-item">
-            <Icon className="size-4 shrink-0 text-accent" />
-            <span className="font-semibold text-foreground">{label}</span>
-            <span className="text-muted-foreground">{sub}</span>
-            <span className="trust-ribbon-separator" />
+    <section aria-label="Shopping benefits" className="border-y border-border bg-secondary overflow-hidden">
+      {/* Desktop Divided Bar */}
+      <div className="hidden md:flex mx-auto max-w-[1400px] divide-x divide-border">
+        {items.map(([Icon, label, sub]) => (
+          <div key={label} className="flex flex-1 items-center gap-3 px-6 py-4">
+            <Icon className="size-5 shrink-0 text-sage" />
+            <div>
+              <p className="text-xs font-semibold text-foreground">{label}</p>
+              <p className="text-[11px] text-muted-foreground">{sub}</p>
+            </div>
           </div>
         ))}
+      </div>
+
+      {/* Mobile Continuous Marquee */}
+      <div className="flex md:hidden marquee-container py-3 bg-secondary">
+        <div className="marquee-track flex items-center">
+          {[...items, ...items, ...items].map(([Icon, label, sub], idx) => (
+            <div key={`${label}-${idx}`} className="flex shrink-0 items-center gap-2.5 px-5">
+              <Icon className="size-4 shrink-0 text-sage" />
+              <div className="flex items-center gap-1.5 whitespace-nowrap">
+                <span className="text-xs font-bold text-foreground">{label}:</span>
+                <span className="text-[11px] text-muted-foreground">{sub}</span>
+              </div>
+              <span className="ml-4 text-border font-light select-none">|</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

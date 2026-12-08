@@ -75,7 +75,7 @@ export function fromBackend(b: BackendProductPayload): Product {
     featured: b.featured ?? base?.featured ?? false,
     newArrival: b.new_arrival ?? base?.newArrival ?? false,
     bestSeller: base?.bestSeller ?? false,
-    mood: base?.mood ?? "Oriental",
+    mood: base?.mood ?? "Everyday",
     fit: base?.fit ?? "",
     material: base?.material ?? "",
     care: base?.care ?? "",

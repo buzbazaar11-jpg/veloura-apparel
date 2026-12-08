@@ -11,4 +11,3 @@
 - [x] Admin panel rebuilt: light theme, KPI cards, multi-color charts, order filters, product grid/table, coupon cards, review approvals, mobile nav
 - [x] Order numbers switched from TM to VA; old TIMERA names replaced
 - [ ] Homepage 100% from database (no static fallbacks) — next step
-- [ ] Refresh perfume homepage hero, section order, responsive layouts, and restrained luxury motion.
