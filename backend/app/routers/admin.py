@@ -242,7 +242,7 @@ async def upload(file: UploadFile = File(...)):
     name = f"{uuid.uuid4().hex}{ext}"
     with open(os.path.join(settings.UPLOAD_DIR, name), "wb") as f:
         f.write(data)
-    return {"ok": True, "url": f"{settings.PUBLIC_BASE_URL.rstrip('/')}/uploads/{name}"}
+    return {"ok": True, "url": f"/uploads/{name}"}
 
 
 # ---------- Users / roles ----------

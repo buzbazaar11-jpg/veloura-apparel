@@ -262,7 +262,7 @@ function Navbar() {
           <Button
             variant="ghost"
             size="icon"
-            className="menu-toggle nav-icon-btn size-10"
+            className="menu-toggle nav-icon-btn size-10 shrink-0"
             aria-label="Open menu"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
@@ -274,20 +274,20 @@ function Navbar() {
             size="icon"
             onClick={openSearch}
             aria-label="Search VELOURA"
-            className="nav-icon-btn size-10"
+            className="nav-icon-btn size-10 shrink-0"
           >
             <Search className="size-5" />
           </Button>
         </div>
 
         {/* Center: Big Prominent Logo */}
-        <Link to="/" aria-label="VELOURA home" className="nav-logo focus-veloura flex items-center justify-center py-1 flex-1 min-w-0 text-center">
+        <Link to="/" aria-label="VELOURA home" className="nav-logo focus-veloura flex items-center justify-center py-1 flex-1 max-w-[150px] min-w-0 overflow-hidden shrink text-center">
           <Logo className="text-[28px] sm:text-[34px] tracking-[0.22em]" />
         </Link>
 
         {/* Right: MapPin (Location/Track) + Cart */}
         <div className="flex items-center justify-end gap-0.5 shrink-0">
-          <Button asChild variant="ghost" size="icon" className="nav-icon-btn size-10" aria-label="Track order and location">
+          <Button asChild variant="ghost" size="icon" className="nav-icon-btn size-10 shrink-0" aria-label="Track order and location">
             <Link to="/track">
               <MapPin className="size-5" />
             </Link>
@@ -297,7 +297,7 @@ function Navbar() {
             size="icon"
             onClick={openCart}
             aria-label={`Open cart, ${cartCount} items`}
-            className="relative nav-icon-btn size-10"
+            className="relative nav-icon-btn size-10 shrink-0"
           >
             <ShoppingBag className="size-5" />
             {cartCount ? (

@@ -44,6 +44,10 @@ const fallbackImage = products[0]?.images[0] ?? "";
 
 export function assetUrl(url: string | null | undefined): string {
   if (!url) return "";
+  const localhostOrigin = ["http://localhost:8000", "http://127.0.0.1:8000"].find(
+    (origin) => url === origin || url.startsWith(`${origin}/`),
+  );
+  if (localhostOrigin) return `${API_URL}${url.slice(localhostOrigin.length)}`;
   return url.startsWith("/") ? `${API_URL}${url}` : url;
 }
 

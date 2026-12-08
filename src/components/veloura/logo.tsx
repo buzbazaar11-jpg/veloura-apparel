@@ -29,8 +29,8 @@ export function Logo({ className = '', imageSrc, text, forceText = false }: Logo
         src={activeImage}
         alt={brandName}
         onError={() => setImageError(true)}
-        style={customHeight ? { height: `${customHeight}px`, maxHeight: "none", width: "auto", maxWidth: "none" } : undefined}
-        className={`brand-logo-img w-auto object-contain select-none transition-all duration-200 ${!customHeight ? 'h-11 sm:h-13 md:h-15 lg:h-16 max-h-[58px] max-w-[220px] sm:max-w-[260px]' : ''} ${className}`}
+        style={customHeight ? { height: `${customHeight}px` } : undefined}
+        className={`brand-logo-img w-auto object-contain select-none transition-all duration-200 max-h-[44px] max-w-[140px] sm:max-h-[56px] sm:max-w-[200px] lg:max-h-[64px] lg:max-w-[260px] ${!customHeight ? 'h-11 sm:h-13 md:h-15 lg:h-16' : ''} ${className}`}
       />
     );
   }

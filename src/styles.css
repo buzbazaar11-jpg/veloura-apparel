@@ -392,7 +392,7 @@ main > .pt-32,main.pt-32 { padding-top:96px; }
 }
 @media(max-width:767px) {
   body { padding-bottom:calc(66px + env(safe-area-inset-bottom)); }
-  .nav-shell { display: flex; align-items: center; justify-content: space-between; min-height: 70px; height: auto; top: 44px; padding: 0 12px; }
+  .nav-shell { display: flex; align-items: center; justify-content: space-between; min-height: 70px; height: auto; top: 44px; padding: 0 12px; max-width: calc(100vw - 24px); box-sizing: border-box; overflow: hidden; }
   .header-home:not(.is-scrolled) .nav-shell,.header-page .nav-shell,.is-scrolled .nav-shell { background:var(--mobile-glass); color:var(--foreground); backdrop-filter:blur(24px); border-color:var(--mobile-glass-border); box-shadow:var(--shadow-navigation); }
   .store-header.header-page { height:116px; }
   .is-scrolled .nav-shell { top:8px; }
