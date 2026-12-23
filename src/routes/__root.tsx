@@ -43,14 +43,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "VEL0URA APPAREL — Modern Fashion Essentials" },
-      { name: "description", content: "VEL0URA APPAREL creates modern essentials focused on clean silhouettes, refined details and effortless everyday style." },
-      { name: "author", content: "VEL0URA APPAREL" },
-      { property: "og:title", content: "VEL0URA APPAREL — Modern Fashion Essentials" },
+      { title: "VELOURA APPAREL — Modern Fashion Essentials" },
+      { name: "description", content: "VELOURA APPAREL creates modern essentials focused on clean silhouettes, refined details and effortless everyday style." },
+      { name: "author", content: "VELOURA APPAREL" },
+      { property: "og:title", content: "VELOURA APPAREL — Modern Fashion Essentials" },
       { property: "og:description", content: "Modern essentials designed around clean silhouettes, refined details and effortless everyday style." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -63,7 +62,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,

@@ -6,10 +6,10 @@ import { useVelouraStore } from "@/lib/veloura-store";
 export const Route = createFileRoute("/order/$id")({
   head: () => ({
     meta: [
-      { title: "Order Confirmed — VEL0URA APPAREL" },
-      { name: "description", content: "Your VEL0URA APPAREL order confirmation and delivery details." },
-      { property: "og:title", content: "Order Confirmed — VEL0URA APPAREL" },
-      { property: "og:description", content: "Thank you for choosing VEL0URA APPAREL." },
+      { title: "Order Confirmed — VELOURA APPAREL" },
+      { name: "description", content: "Your VELOURA APPAREL order confirmation and delivery details." },
+      { property: "og:title", content: "Order Confirmed — VELOURA APPAREL" },
+      { property: "og:description", content: "Thank you for choosing VELOURA APPAREL." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

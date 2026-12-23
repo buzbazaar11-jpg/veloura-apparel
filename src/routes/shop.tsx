@@ -16,9 +16,9 @@ export const Route = createFileRoute("/shop")({
   head: ({ match }) => ({
     meta: [
       { title: `${match.search.department ?? "Shop"} — VELOURA APPAREL` },
-      { name: "description", content: "Browse the full VEL0URA APPAREL collection: jackets, shirts, trousers, hoodies, sneakers and accessories." },
+      { name: "description", content: "Browse the full VELOURA APPAREL collection for men, women, and kids: outerwear, dresses, knitwear, shirts, trousers, footwear, handbags, and accessories." },
       { property: "og:title", content: `${match.search.department ?? "Shop"} — VELOURA APPAREL` },
-      { property: "og:description", content: "Browse the full VEL0URA APPAREL collection of modern essentials." },
+      { property: "og:description", content: "Modern essentials for men, women, and kids — tailored outerwear, clothing, footwear, and leather goods." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -1,7 +1,7 @@
 // Client for the FastAPI backend in /backend. Set VITE_API_URL (e.g. https://api.velouraapparel.store)
 // to enable it; without it the storefront keeps working on local device storage.
 import { useQuery } from "@tanstack/react-query";
-import { products } from "./veloura-data";
+import { defaultHeroSlides, products } from "./veloura-data";
 import type { CartItem, Order } from "./veloura-store";
 
 // ─── Payload types ────────────────────────────────────────────────────────────
@@ -89,7 +89,8 @@ export type PopupPayload = {
   active?: boolean;
 };
 
-export const API_URL = (import.meta.env['VITE_API_URL'] as string | undefined)?.replace(/\/$/, "") ?? "";
+const RAW_API_URL = (import.meta.env['VITE_API_URL'] as string | undefined)?.trim().replace(/\/$/, "") ?? "";
+export const API_URL = /yourdomain\.com/i.test(RAW_API_URL) ? "" : RAW_API_URL;
 export const apiEnabled = Boolean(API_URL);
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -279,35 +280,7 @@ export function useSettings() {
   });
 }
 
-const initialHeroSlides: HeroSlidePayload[] = [
-  {
-    id: "slide-apparel-1",
-    eyebrow: "AUTUMN / WINTER 2026",
-    title: "THE MEN'S LEATHER & APPAREL EDIT",
-    description: "Mastercrafted genuine leather jackets, crisp layered overshirts, and relaxed tailored trousers built for modern everyday elegance.",
-    cta_label: "SHOP COLLECTION",
-    cta_href: "/collections",
-    image_url: "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&q=80&w=1600",
-  },
-  {
-    id: "slide-apparel-2",
-    eyebrow: "CONTEMPORARY SILHOUETTES",
-    title: "CURATED MEN'S OUTFITS",
-    description: "Effortless styling from day to night with premium natural fibers, considered drape, and unmatched hand-finished detailing.",
-    cta_label: "EXPLORE OUTFITS",
-    cta_href: "/shop",
-    image_url: "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?auto=format&fit=crop&q=80&w=1600",
-  },
-  {
-    id: "slide-apparel-3",
-    eyebrow: "EVERYDAY ESSENTIALS",
-    title: "SHIRTS, CHINOS & TAILORED DRAPE",
-    description: "Discover breathable Oxford weaves, heavy twill utility cuts, and clean tailored fits crafted for confidence.",
-    cta_label: "DISCOVER NOW",
-    cta_href: "/shop",
-    image_url: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80&w=1600",
-  },
-];
+const initialHeroSlides: HeroSlidePayload[] = defaultHeroSlides;
 
 export function useHeroSlides() {
   return useQuery({

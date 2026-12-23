@@ -18,9 +18,9 @@ export const Route = createFileRoute("/journal/$slug")({
     }
     return {
       meta: [
-        { title: `${loaderData.article.title} — The VEL0URA APPAREL Journal` },
+        { title: `${loaderData.article.title} — The VELOURA APPAREL Journal` },
         { name: "description", content: loaderData.article.description },
-        { property: "og:title", content: `${loaderData.article.title} — The VEL0URA APPAREL Journal` },
+        { property: "og:title", content: `${loaderData.article.title} — The VELOURA APPAREL Journal` },
         { property: "og:description", content: loaderData.article.description },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
@@ -57,7 +57,7 @@ function ArticleRoute() {
       />
       <div className="mt-10 space-y-6 text-base leading-8 text-muted-foreground">
         <p>
-          At VEL0URA APPAREL, an oversized jacket is less about volume and more about intent. The shoulder sets the line, the
+          At VELOURA APPAREL, an oversized jacket is less about volume and more about intent. The shoulder sets the line, the
           body keeps it easy, and everything underneath stays quiet. Begin with one structured piece and let the rest
           of the outfit follow its rhythm.
         </p>
@@ -67,7 +67,7 @@ function ArticleRoute() {
           look deliberate without ever feeling styled.
         </p>
         <p>
-          Finally, wear it often. VEL0URA APPAREL essentials are designed for repetition: fabrics that hold their shape,
+          Finally, wear it often. VELOURA APPAREL essentials are designed for repetition: fabrics that hold their shape,
           hardware that stays restrained, and details that read better the more the piece becomes yours.
         </p>
       </div>

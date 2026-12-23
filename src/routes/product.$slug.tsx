@@ -20,9 +20,9 @@ export const Route = createFileRoute("/product/$slug")({
     }
     return {
       meta: [
-        { title: `${loaderData.product.name} — VEL0URA APPAREL` },
+        { title: `${loaderData.product.name} — VELOURA APPAREL` },
         { name: "description", content: loaderData.product.description },
-        { property: "og:title", content: `${loaderData.product.name} — VEL0URA APPAREL` },
+        { property: "og:title", content: `${loaderData.product.name} — VELOURA APPAREL` },
         { property: "og:description", content: loaderData.product.description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },

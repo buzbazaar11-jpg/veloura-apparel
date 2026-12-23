@@ -18,9 +18,9 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "My Account & Profile — VEL0URA APPAREL" },
+      { title: "My Account & Profile — VELOURA APPAREL" },
       { name: "description", content: "Manage your personal profile, view order history, upload profile picture, and track your VIP member benefits." },
-      { property: "og:title", content: "My Account & Profile — VEL0URA APPAREL" },
+      { property: "og:title", content: "My Account & Profile — VELOURA APPAREL" },
       { property: "og:description", content: "Manage your personal profile and view order history." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

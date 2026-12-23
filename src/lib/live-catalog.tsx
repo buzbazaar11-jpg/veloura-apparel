@@ -42,13 +42,18 @@ export type LiveDeal = {
 const localDefaults = new Map(products.map((p) => [p.slug, p]));
 const fallbackImage = products[0]?.images[0] ?? "";
 
+const LOCAL_ASSET_PREFIXES = ["/src/", "/assets/", "/__l5e/", "/images/", "/favicon"];
+
 export function assetUrl(url: string | null | undefined): string {
   if (!url) return "";
+  if (url.startsWith("data:") || url.startsWith("blob:")) return url;
+  if (LOCAL_ASSET_PREFIXES.some((prefix) => url.startsWith(prefix))) return url;
   const localhostOrigin = ["http://localhost:8000", "http://127.0.0.1:8000"].find(
     (origin) => url === origin || url.startsWith(`${origin}/`),
   );
-  if (localhostOrigin) return `${API_URL}${url.slice(localhostOrigin.length)}`;
-  return url.startsWith("/") ? `${API_URL}${url}` : url;
+  if (localhostOrigin) return API_URL ? `${API_URL}${url.slice(localhostOrigin.length)}` : url;
+  if (url.startsWith("/") && API_URL) return `${API_URL}${url}`;
+  return url;
 }
 
 export function fromBackend(b: BackendProductPayload): Product {

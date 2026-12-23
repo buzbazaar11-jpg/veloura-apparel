@@ -1,4 +1,4 @@
-﻿import { Logo } from "./logo";
+import { Logo } from "./logo";
 import { MobileShoppingNav } from "./mobile-shopping-nav";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -6,8 +6,11 @@ import { CustomerExtras, ShoppingConfidence } from "./customer-confidence";
 import { CouponInput, Price, Rating, QuickAdd, LiveReviews, ReviewForm } from "./shopping-ui";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  Eye,
   Home,
   PackageCheck,
+  Ruler,
+  Scale,
   UserRound,
   Truck,
   RotateCcw,
@@ -32,36 +35,74 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-const bannerDrop        = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-campaign-everyday.jpg";
-const bannerAccessories = "https://res.cloudinary.com/zwikhwxn/image/upload/f_auto,q_auto/veloura/assets/mens-accessories.jpg";
 import {
   articles,
   campaignImages,
   categories,
+  categoryShowcase,
   colors,
+  curatedCollections,
+  defaultCustomerReviews,
+  defaultHeroSlides,
+  departmentCategories,
+  departmentShowcase,
   formatPrice,
+  kidsShoeSizes,
+  kidsSizes,
+  lookBundles,
   productPrice,
+  shoeSizes,
   storeConfig,
   sizes,
   type Product,
 } from "@/lib/veloura-data";
 import { useVelouraStore, type CartItem, type Order } from "@/lib/veloura-store";
-import { useSettings, useHeroSlides, useBlogPosts, useProducts, useCollections, useDeals, useCoupons, apiEnabled, useCategories, usePopups } from "@/lib/api";
+import { useSettings, useHeroSlides, useBlogPosts, useProducts, useCollections, useDeals, useCoupons, useReviews, apiEnabled, useCategories, usePopups } from "@/lib/api";
 import { assetUrl, fromBackend } from "@/lib/live-catalog";
 import { SHOP_DEPARTMENTS, normalizeAudience, matchesDepartment } from "@/lib/product-audience";
 import { api, authStorage } from "@/lib/api";
 import { useCurrency, CURRENCIES, getActiveCurrency, type CurrencyCode } from "@/lib/currency";
+import { InteractiveSizeGuideModal } from "./size-guide-modal";
+import {
+  CartOrderNote,
+  CartSmartUpsell,
+  CompareBar,
+  DeliveryEstimator,
+  FreeShippingProgressBar,
+  QuickViewModal,
+  ShareProductButton,
+  StickyAddToCartBar,
+  useCompareList,
+} from "./advanced-features";
+import {
+  BestsellersPowerGrid,
+  CompactJournalStrip,
+  DarkHotspotLookbook,
+  DepartmentSwipeRail,
+  FloatingBillboardFeature,
+  HorizontalReviewsStrip,
+  LuxuryBundleStrip,
+  LuxuryMarqueeBar,
+  LuxuryStoryHero,
+  SplitPostersSection,
+  StoryCirclesStrip,
+} from "./luxury-home";
+
+const bannerDrop = campaignImages.two;
+const bannerAccessories = campaignImages.four;
 
 export function SiteChrome() {
+  const { data: productsData } = useProducts();
+  const liveProducts = productsData?.products?.map(fromBackend) ?? [];
   return (
     <>
       <Navbar />
       <SearchOverlay />
       <CartDrawer />
       <MiniCart />
+      <CompareBar allProducts={liveProducts} />
       <CustomerExtras />
       <MobileShoppingNav />
-      <StorefrontPopup />
     </>
   );
 }
@@ -69,114 +110,243 @@ export function SiteChrome() {
 export function Footer() {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const { data } = useSettings();
-  const groups = [
-    ["Shop", "New Arrivals", "Men", "Jackets", "T-Shirts", "Accessories"],
-    ["About", "Our Story", "Journal", "Contact"],
-    ["Support", "Shipping", "Returns", "Size Guide", "FAQs"],
-    ["Legal", "Privacy", "Terms"],
+
+  const shopLinks: Array<{ label: string; to: "/new-arrivals" | "/best-sellers" | "/sale" | "/shop"; search?: { department?: string; category?: string } }> = [
+    { label: "Men", to: "/shop", search: { department: "Mens" } },
+    { label: "Women", to: "/shop", search: { department: "Womens" } },
+    { label: "Kids", to: "/shop", search: { department: "Kids" } },
+    { label: "New Arrivals", to: "/new-arrivals" },
+    { label: "Best Sellers", to: "/best-sellers" },
+    { label: "Dresses", to: "/shop", search: { department: "Womens", category: "Dresses" } },
+    { label: "Footwear", to: "/shop", search: { category: "Footwear" } },
+    { label: "Handbags", to: "/shop", search: { department: "Womens", category: "Handbags" } },
+    { label: "Kids Sets", to: "/shop", search: { department: "Kids", category: "Kids Sets" } },
+    { label: "Sale", to: "/sale" },
   ];
 
+  const exploreLinks: Array<{ label: string; to: "/collections" | "/journal" | "/about" | "/contact" }> = [
+    { label: "Collections", to: "/collections" },
+    { label: "Journal", to: "/journal" },
+    { label: "Our Story", to: "/about" },
+    { label: "Contact", to: "/contact" },
+  ];
+
+  const supportLinks: Array<{ label: string; to: "/track" | "/wishlist" | "/account" | "/contact" }> = [
+    { label: "Track Order", to: "/track" },
+    { label: "Wishlist", to: "/wishlist" },
+    { label: "Account", to: "/account" },
+    { label: "Sizing & Exchanges", to: "/contact" },
+  ];
+
+  const paymentMethods = ["Cash on Delivery", "JazzCash", "EasyPaisa", "Bank Transfer", "PKR"];
+
   return (
-    <footer className="border-t border-border bg-secondary">
-      <div className="mx-auto grid max-w-[1500px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_2fr_1.2fr] lg:px-12">
-        <div>
-          <Link to="/" aria-label="VELOURA APPAREL home" className="inline-block"><Logo className="justify-start text-left" /></Link>
-          {apiEnabled ? null : (
-            <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">
-              Modern essentials focused on clean silhouettes, thoughtful details and effortless style.
+    <footer className="footer-obsidian relative w-full overflow-hidden bg-[#0F172A] text-white">
+      {/* Top Private List Membership Strip (Cool Mist Light Band) */}
+      <div className="border-t border-border bg-muted text-foreground">
+        <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:px-12 lg:py-16">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-sage">
+              The Private List
             </p>
-          )}
-          <div className="mt-8 flex flex-wrap gap-4 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            {(!apiEnabled || data?.settings?.instagram_url) ? (
-              <a className="focus-veloura" href={data?.settings?.instagram_url ?? 'https://instagram.com'} target="_blank" rel="noreferrer">
-                Instagram
-              </a>
-            ) : null}
-            {(!apiEnabled || data?.settings?.tiktok_url) ? (
-              <a className="focus-veloura" href={data?.settings?.tiktok_url ?? 'https://tiktok.com'} target="_blank" rel="noreferrer">
-                TikTok
-              </a>
-            ) : null}
-            <a className="focus-veloura" href="https://pinterest.com" target="_blank" rel="noreferrer">
-              Pinterest
-            </a>
+            <h2 className="mt-2 font-display text-4xl leading-[1.02] text-foreground sm:text-5xl">
+              First access to drops &amp; private edits.
+            </h2>
+            <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
+              Join our quiet dispatch for seasonal releases, restocked sizes, and early member offers — no clutter, ever.
+            </p>
           </div>
-        </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-          {groups.map((group) => (
-            <div key={group[0]}>
-              <h3 className="editorial-label text-foreground">{group[0]}</h3>
-              <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
-                {group.slice(1).map((item) => (
-                  <li key={item}>
-                    <Link className="focus-veloura hover:text-foreground" to={linkForFooter(item)}>
-                      {item}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+
+          <form
+            className="w-full"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (email.trim()) {
+                setDone(true);
+                setEmail("");
+              }
+            }}
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label className="sr-only" htmlFor="footer-email">
+                Email address
+              </label>
+              <input
+                id="footer-email"
+                type="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Enter your email address"
+                className="h-12 min-w-0 flex-1 rounded-full border border-input bg-white px-5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+              />
+              <Button
+                type="submit"
+                size="lg"
+                className="h-12 shrink-0 rounded-full bg-primary px-7 text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground hover:bg-sage"
+              >
+                Join List <ArrowRight className="size-3.5" />
+              </Button>
             </div>
-          ))}
+            {done ? (
+              <p role="status" className="mt-3 flex items-center gap-1.5 text-xs font-medium text-sage">
+                <Check className="size-3.5" /> Welcome — you are on the Veloura Apparel Private List.
+              </p>
+            ) : (
+              <p className="mt-3 text-[11px] text-muted-foreground">
+                Unsubscribe anytime. Zero spam, sent only when new collections drop.
+              </p>
+            )}
+          </form>
         </div>
-        <form
-          className="lg:max-w-sm"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (email.trim()) setDone(true);
-          }}
-        >
-          <h3 className="font-display text-3xl">JOIN THE VELOURA LIST</h3>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Get first access to new collections, exclusive drops and stories from VEL0URA APPAREL.
-          </p>
-          <div className="mt-6 flex gap-2 border-b border-border pb-2">
-            <label className="sr-only" htmlFor="footer-email">
-              Email address
-            </label>
-            <input
-              id="footer-email"
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Email address"
-              className="min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground focus-veloura"
-            />
-            <Button type="submit" variant="ghost" size="sm">
-              Subscribe
-            </Button>
-          </div>
-          {done ? <p className="mt-3 text-sm text-sage">You are now part of the VEL0URA APPAREL world.</p> : null}
-        </form>
       </div>
-      <div className="border-t border-border/60 py-6 px-5 sm:px-8 lg:px-12 bg-secondary/70">
-        <div className="mx-auto max-w-[1500px] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} VEL0URA APPAREL. All rights reserved.</p>
-          <p className="flex items-center gap-1.5 font-medium">
-            <span>Powered by</span>
+
+      {/* Main Architectural Navigation Grid */}
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.15fr_1.85fr] lg:px-12">
+        {/* Brand Identity & Socials */}
+        <div>
+          <Link to="/" aria-label="Veloura Apparel home" className="inline-block">
+            <Logo className="justify-start text-left" />
+          </Link>
+          <p className="mt-5 max-w-xs text-sm leading-6 text-slate-300">
+            Modern wardrobe essentials for men, women, and kids — crafted around clean silhouettes, substantial fabrics, and effortless daily pairing.
+          </p>
+          <div className="mt-6 space-y-1.5 text-xs text-slate-400">
+            <p>
+              <a
+                href={`mailto:${data?.settings?.contact_email || "support@velouraapparel.store"}`}
+                className="hover:text-white transition-colors"
+              >
+                {data?.settings?.contact_email || "support@velouraapparel.store"}
+              </a>
+            </p>
+            <p>{data?.settings?.address || "Lahore · Karachi · Islamabad — Nationwide Dispatch"}</p>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2.5 text-[11px] font-medium uppercase tracking-[0.14em]">
+            <a
+              className="rounded-full border border-white/15 px-3.5 py-1.5 text-slate-200 transition-colors hover:border-white hover:text-white"
+              href={data?.settings?.instagram_url || "https://instagram.com"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Instagram
+            </a>
+            <a
+              className="rounded-full border border-white/15 px-3.5 py-1.5 text-slate-200 transition-colors hover:border-white hover:text-white"
+              href={data?.settings?.tiktok_url || "https://tiktok.com"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              TikTok
+            </a>
+            {data?.settings?.facebook_url ? (
+              <a
+                className="rounded-full border border-white/15 px-3.5 py-1.5 text-slate-200 transition-colors hover:border-white hover:text-white"
+                href={data.settings.facebook_url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Facebook
+              </a>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Navigation Columns */}
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <div>
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#94B8B0]">Shop</h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+              {shopLinks.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    className="hover:text-white transition-colors"
+                    to={item.to}
+                    {...(item.search ? { search: item.search as never } : {})}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#94B8B0]">Brand</h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+              {exploreLinks.map((item) => (
+                <li key={item.label}>
+                  <Link className="hover:text-white transition-colors" to={item.to}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#94B8B0]">Client Care</h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+              {supportLinks.map((item) => (
+                <li key={item.label}>
+                  <Link className="hover:text-white transition-colors" to={item.to}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setSizeGuideOpen(true)}
+                  className="hover:text-white transition-colors"
+                >
+                  Size Guide
+                </button>
+              </li>
+              <li>
+                <a className="hover:text-white transition-colors" href="/#shopping-help">
+                  FAQs
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Legal, Payments & AM Enterprise Bar */}
+      <div className="border-t border-white/10 px-5 py-6 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-4 text-xs text-slate-400 lg:flex-row">
+          <p>© {new Date().getFullYear()} Veloura Apparel. All rights reserved.</p>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {paymentMethods.map((method) => (
+              <span
+                key={method}
+                className="rounded-sm border border-white/15 bg-white/[0.05] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-slate-200"
+              >
+                {method}
+              </span>
+            ))}
+          </div>
+
+          <p>
+            Built by{" "}
             <a
               href="https://amenterprise.tech"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-foreground hover:text-sage transition-colors underline underline-offset-4 tracking-wide"
+              className="font-semibold text-white underline underline-offset-4 transition-colors hover:text-[#94B8B0]"
             >
-              AM Enterprises
+              AM Enterprise
             </a>
           </p>
         </div>
       </div>
+      {sizeGuideOpen ? <InteractiveSizeGuideModal onClose={() => setSizeGuideOpen(false)} /> : null}
     </footer>
   );
-}
-
-function linkForFooter(item: string) {
-  if (["Journal"].includes(item)) return "/journal";
-  if (["Our Story"].includes(item)) return "/about";
-  if (["New Arrivals", "Men", "Jackets", "T-Shirts", "Accessories", "Shipping", "Returns", "Size Guide", "FAQs"].includes(item)) return "/shop";
-  if (["Privacy", "Terms"].includes(item)) return "/about";
-  if (item === "Contact") return "/contact";
-  return "/shop";
 }
 
 export function CurrencySelector({ className = "" }: { className?: string }) {
@@ -203,198 +373,299 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
 function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const pathname = useRouterState({ select: state => state.location.pathname });
-  const activeDepartment = useRouterState({ select: state => state.location.search['department'] });
-  const home = pathname === '/';
-  useEffect(() => { const update = () => setScrolled(window.scrollY > 48); update(); window.addEventListener('scroll', update, { passive: true }); return () => window.removeEventListener('scroll', update); }, []);
-  useEffect(() => setMobileOpen(false), [pathname]);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const currentSearch = useRouterState({ select: (state) => (state.location.search || {}) as Record<string, string | undefined> });
+  const activeDept = normalizeAudience(currentSearch["department"]);
+  const home = pathname === "/";
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 40);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  useEffect(() => setMobileOpen(false), [pathname, activeDept]);
+
   const { openSearch, openCart, cartCount, wishlist } = useVelouraStore();
   const { data: settingsData } = useSettings();
-  const navItems = [
-    ...SHOP_DEPARTMENTS.map(department => ({ label: department, to: '/shop' as const, search: { department }, icon: department === 'Mens' ? Home : ShoppingBag })),
-    { label: 'Orders', to: '/track' as const, icon: PackageCheck },
-    { label: 'Wishlist', to: '/wishlist' as const, icon: Heart },
-    { label: 'Account', to: '/account' as const, icon: UserRound },
+  const waNumber = settingsData?.settings?.whatsapp_number ?? "";
+
+  const navLinks: Array<{ label: string; to: "/shop" | "/collections" | "/sale" | "/journal"; department?: "Mens" | "Womens" | "Kids" }> = [
+    { label: "Men", to: "/shop", department: "Mens" },
+    { label: "Women", to: "/shop", department: "Womens" },
+    { label: "Kids", to: "/shop", department: "Kids" },
+    { label: "Collections", to: "/collections" },
+    { label: "Sale", to: "/sale" },
+    { label: "Journal", to: "/journal" },
   ];
-  return <header className={`store-header relative z-40 ${home ? 'header-home' : 'header-page'} ${scrolled ? 'is-scrolled' : ''}`}>
-    <div className="announcement bg-primary px-4 py-2 text-center text-primary-foreground font-semibold tracking-wider text-[11px] uppercase">
-      {storeConfig.announcement}
-    </div>
-    <nav aria-label="Main navigation" className="nav-shell">
-      {/* ─── DESKTOP VIEW (xl: Left Logo, Center Nav Links, Right Actions) ─── */}
-      <div className="hidden xl:flex items-center justify-between w-full gap-4">
-        {/* Left: Brand Logo */}
-        <Link to="/" aria-label="VELOURA home" className="nav-logo focus-veloura shrink-0 flex items-center justify-start">
-          <Logo />
-        </Link>
 
-        {/* Center: Navigation Links */}
-        <div className="flex items-center justify-center gap-1.5 mx-auto">
-          {navItems.map(item => (
-            <Link key={item.label} to={item.to} search={'search' in item ? item.search : {}} aria-current={pathname === '/shop' && activeDepartment === item.label ? 'page' : undefined} className="nav-item-link inline-flex items-center gap-1.5">
-              <span>{item.label}</span>
-              {item.label === 'Wishlist' && wishlist.length > 0 && (
-                <span className="ml-0.5 grid size-4 place-items-center rounded-full bg-primary text-[9px] text-primary-foreground font-bold">
-                  {wishlist.length}
-                </span>
-              )}
-            </Link>
-          ))}
-        </div>
+  const drawerLinks: Array<{ label: string; to: "/shop" | "/new-arrivals" | "/best-sellers" | "/collections" | "/sale" | "/journal" | "/track" | "/wishlist" | "/account" | "/about" | "/contact"; department?: "Mens" | "Womens" | "Kids" }> = [
+    { label: "All Shop", to: "/shop" },
+    { label: "New Arrivals", to: "/new-arrivals" },
+    { label: "Best Sellers", to: "/best-sellers" },
+    { label: "Collections", to: "/collections" },
+    { label: "Sale", to: "/sale" },
+    { label: "Journal", to: "/journal" },
+    { label: "Track Order", to: "/track" },
+    { label: "Wishlist", to: "/wishlist" },
+    { label: "Account", to: "/account" },
+    { label: "Our Story", to: "/about" },
+    { label: "Contact", to: "/contact" },
+  ];
 
-        {/* Right: Actions */}
-        <div className="nav-actions flex shrink-0 items-center justify-end gap-1.5">
-          <CurrencySelector className="mr-1" />
-          <Button variant="ghost" size="icon" onClick={openSearch} aria-label="Search VELOURA" className="nav-icon-btn">
-            <Search className="size-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={openCart} aria-label={`Open cart, ${cartCount} items`} className="relative nav-icon-btn">
-            <ShoppingBag className="size-4" />
-            {cartCount ? <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-primary text-[9px] text-primary-foreground font-bold">{cartCount}</span> : null}
-          </Button>
-        </div>
+  return (
+    <header className={`store-header relative z-40 ${home ? "header-home" : "header-page"} ${scrolled ? "is-scrolled" : ""}`}>
+      <div className="announcement bg-primary px-4 py-2 text-center text-[11px] font-medium tracking-[0.06em] text-primary-foreground whitespace-nowrap overflow-hidden text-ellipsis">
+        {storeConfig.announcement}
       </div>
-
-      {/* ─── MOBILE VIEW (< xl: Left Menu + Search, Center Logo, Right MapPin + Cart) ─── */}
-      <div className="flex xl:hidden items-center justify-between w-full h-full gap-2">
-        {/* Left: Menu button + Search button */}
-        <div className="flex items-center gap-0.5 shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="menu-toggle nav-icon-btn size-10 shrink-0"
-            aria-label="Open menu"
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(true)}
-          >
-            <Menu className="size-5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={openSearch}
-            aria-label="Search VELOURA"
-            className="nav-icon-btn size-10 shrink-0"
-          >
-            <Search className="size-5" />
-          </Button>
-        </div>
-
-        {/* Center: Big Prominent Logo */}
-        <Link to="/" aria-label="VELOURA home" className="nav-logo focus-veloura flex items-center justify-center py-1 flex-1 max-w-[150px] min-w-0 overflow-hidden shrink text-center">
-          <Logo className="text-[28px] sm:text-[34px] tracking-[0.22em]" />
-        </Link>
-
-        {/* Right: MapPin (Location/Track) + Cart */}
-        <div className="flex items-center justify-end gap-0.5 shrink-0">
-          <Button asChild variant="ghost" size="icon" className="nav-icon-btn size-10 shrink-0" aria-label="Track order and location">
-            <Link to="/track">
-              <MapPin className="size-5" />
-            </Link>
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={openCart}
-            aria-label={`Open cart, ${cartCount} items`}
-            className="relative nav-icon-btn size-10 shrink-0"
-          >
-            <ShoppingBag className="size-5" />
-            {cartCount ? (
-              <span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-primary text-[9px] text-primary-foreground font-bold">
-                {cartCount}
-              </span>
-            ) : null}
-          </Button>
-        </div>
-      </div>
-    </nav>
-    <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-      <SheetContent side="right" className="w-[85vw] max-w-[340px] p-0 flex flex-col justify-between bg-background border-l border-border z-50">
-        <SheetTitle className="sr-only">VELOURA menu</SheetTitle>
-        <div className="flex flex-col h-full overflow-y-auto p-6">
-          <div className="flex items-center justify-center pb-4 border-b border-border">
+      <nav aria-label="Main navigation" className="nav-shell">
+        {/* Desktop: 3-zone top bar */}
+        <div className="hidden xl:flex w-full items-center justify-between gap-8">
+          <Link to="/" aria-label="Veloura Apparel home" className="nav-logo focus-veloura shrink-0 flex items-center whitespace-nowrap">
             <Logo />
+          </Link>
+
+          <div className="flex items-center justify-center gap-7">
+            {navLinks.map((item) => {
+              const isActive = item.department
+                ? pathname === "/shop" && activeDept === item.department
+                : pathname === item.to;
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  {...(item.department ? { search: { department: item.department } as never } : {})}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`whitespace-nowrap shrink-0 text-[13px] font-medium tracking-[0.06em] transition-colors border-b pb-0.5 ${
+                    isActive
+                      ? "border-current opacity-100"
+                      : "border-transparent opacity-85 hover:opacity-100 hover:border-current"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
 
-          <div className="mt-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Currency & Region</p>
-            <CurrencySelector className="w-full" />
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <Button variant="outline" size="sm" onClick={() => { setMobileOpen(false); openSearch(); }} className="gap-2">
-              <Search className="size-4" /> Search
+          <div className="nav-actions flex shrink-0 items-center justify-end gap-2">
+            <CurrencySelector />
+            <Button variant="ghost" size="icon" onClick={openSearch} aria-label="Search Veloura" className="nav-icon-btn">
+              <Search className="size-4" />
             </Button>
-            <Button variant="outline" size="sm" onClick={() => { setMobileOpen(false); openCart(); }} className="gap-2">
-              <ShoppingBag className="size-4" /> Bag ({cartCount})
-            </Button>
-          </div>
-
-          <div className="mt-5 flex flex-col divide-y divide-border/60">
-            {navItems.map(item => { const { label, to, icon: Icon } = item; return (
-              <Link
-                key={label}
-                to={to}
-                search={'search' in item ? item.search : {}}
-                onClick={() => setMobileOpen(false)}
-                className="py-3 px-3 rounded-lg text-[15px] font-bold tracking-wide sheet-nav-link transition-all flex items-center justify-between"
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className="size-4 text-muted-foreground" />
-                  <span>{label}</span>
-                </span>
-                {label === 'Wishlist' && wishlist.length > 0 && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-primary text-primary-foreground font-bold">
-                    {wishlist.length}
-                  </span>
-                )}
+            <Button asChild variant="ghost" size="icon" aria-label="Account" className="nav-icon-btn">
+              <Link to="/account">
+                <UserRound className="size-4" />
               </Link>
-            ); })}
-            <Link to="/contact" onClick={() => setMobileOpen(false)} className="py-3 px-3 rounded-lg text-[15px] font-bold sheet-nav-link transition-all">
-              Contact Concierge
-            </Link>
-          </div>
-
-          <div className="mt-auto pt-6 border-t border-border/60 text-xs text-muted-foreground flex flex-col gap-1.5">
-            <p className="font-semibold text-foreground">VELOURA APPAREL</p>
-            <p className="text-[11px]">Modern Men's Luxury & Couture</p>
-            <a href="https://wa.me/923173712950" target="_blank" rel="noreferrer" className="text-sage font-semibold flex items-center gap-1.5 mt-1">
-              💬 WhatsApp Concierge
-            </a>
+            </Button>
+            <Button variant="ghost" size="icon" onClick={openCart} aria-label={`Open bag, ${cartCount} items`} className="relative nav-icon-btn">
+              <ShoppingBag className="size-4" />
+              {cartCount ? (
+                <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground tabular-nums">
+                  {cartCount}
+                </span>
+              ) : null}
+            </Button>
           </div>
         </div>
-      </SheetContent>
-    </Sheet>
-  </header>;
+
+        {/* Mobile */}
+        <div className="flex xl:hidden h-full w-full items-center justify-between gap-2">
+          <div className="flex shrink-0 items-center gap-0.5">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="menu-toggle nav-icon-btn size-10 shrink-0"
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu className="size-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={openSearch}
+              aria-label="Search Veloura"
+              className="nav-icon-btn size-10 shrink-0"
+            >
+              <Search className="size-5" />
+            </Button>
+          </div>
+
+          <Link to="/" aria-label="Veloura Apparel home" className="nav-logo focus-veloura flex flex-1 max-w-[160px] min-w-0 items-center justify-center py-1 text-center">
+            <Logo />
+          </Link>
+
+          <div className="flex shrink-0 items-center justify-end gap-0.5">
+            <Button asChild variant="ghost" size="icon" className="nav-icon-btn size-10 shrink-0" aria-label="Track order">
+              <Link to="/track">
+                <PackageCheck className="size-5" />
+              </Link>
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={openCart}
+              aria-label={`Open bag, ${cartCount} items`}
+              className="relative nav-icon-btn size-10 shrink-0"
+            >
+              <ShoppingBag className="size-5" />
+              {cartCount ? (
+                <span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground tabular-nums">
+                  {cartCount}
+                </span>
+              ) : null}
+            </Button>
+          </div>
+        </div>
+      </nav>
+
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent side="right" className="z-50 flex w-[85vw] max-w-[340px] flex-col justify-between border-l border-border bg-background p-0">
+          <SheetTitle className="sr-only">Veloura Apparel menu</SheetTitle>
+          <div className="flex h-full flex-col overflow-y-auto p-6">
+            <div className="flex items-center justify-center border-b border-border pb-4">
+              <Logo />
+            </div>
+
+            <div className="mt-4">
+              <p className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Currency</p>
+              <CurrencySelector className="w-full" />
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button variant="outline" size="sm" onClick={() => { setMobileOpen(false); openSearch(); }} className="gap-2">
+                <Search className="size-4" /> Search
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => { setMobileOpen(false); openCart(); }} className="gap-2">
+                <ShoppingBag className="size-4" /> Bag ({cartCount})
+              </Button>
+            </div>
+
+            <div className="mt-5">
+              <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Departments</p>
+              <div className="grid grid-cols-3 gap-2">
+                {departmentShowcase.map((dept) => (
+                  <Link
+                    key={dept.id}
+                    to="/shop"
+                    search={{ department: dept.department } as never}
+                    onClick={() => setMobileOpen(false)}
+                    className={`rounded-md border px-2 py-2.5 text-center text-xs font-semibold transition-colors ${
+                      activeDept === dept.department
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-secondary text-foreground hover:border-primary/40"
+                    }`}
+                  >
+                    {dept.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-col divide-y divide-border/60">
+              {drawerLinks.map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between py-3 text-sm font-medium text-foreground hover:text-sage transition-colors"
+                >
+                  <span>{item.label}</span>
+                  {item.label === "Wishlist" && wishlist.length > 0 ? (
+                    <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+                      {wishlist.length}
+                    </span>
+                  ) : null}
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-auto border-t border-border/60 pt-5 text-xs text-muted-foreground">
+              <p className="font-semibold text-foreground">Veloura Apparel</p>
+              <p className="mt-1">Men · Women · Kids Essentials</p>
+              {waNumber ? (
+                <a
+                  href={`https://wa.me/${waNumber}?text=Hello%20VELOURA%20APPAREL`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-block font-semibold text-sage underline underline-offset-4"
+                >
+                  WhatsApp Concierge
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </header>
+  );
 }
 
 export function HomePage() {
   const { data: productsData } = useProducts();
   const liveProducts = productsData?.products?.map(fromBackend) ?? [];
-  const newArrivalItems = liveProducts.filter(p => p.newArrival).slice(0, 8);
-  const bestSellerItems = liveProducts.filter(p => p.bestSeller || p.featured).slice(0, 8);
-  const budgetItems     = liveProducts.filter(p => p.price < 5000).slice(0, 4);
+
   return (
-    <main>
-      <HeroCarousel />
-      <TrustStrip />
-      <CategorySection liveProducts={liveProducts} />
-      {newArrivalItems.length > 0 && <NewArrivalsShelf products={newArrivalItems} />}
-      <SaleBanner />
-      {bestSellerItems.length > 0 && <BestSellersShelf products={bestSellerItems} newItems={newArrivalItems} />}
-      <FeaturedCampaignJackets />
-      <DealsShowcase />
-      <CollectionsStrip />
-      {budgetItems.length > 0 && <BudgetSection products={budgetItems} />}
-      <MensOutfitsSection />
-      <BrandStorySection />
-      <JournalPreview />
-      <HomeDeals />
+    <main className="w-full overflow-x-clip">
+      <LuxuryStoryHero />
+      <StoryCirclesStrip />
+      <LuxuryMarqueeBar />
+      <FloatingBillboardFeature products={liveProducts} />
+      <DepartmentSwipeRail products={liveProducts} />
+      <DarkHotspotLookbook products={liveProducts} />
+      <SplitPostersSection />
+      <BestsellersPowerGrid products={liveProducts} />
+      <LuxuryBundleStrip products={liveProducts} />
+      <HorizontalReviewsStrip />
+      <CompactJournalStrip />
       <ShoppingConfidence />
-      <BuildYourLook liveProducts={liveProducts} />
-      <NewsletterBand />
     </main>
+  );
+}
+
+function DepartmentSection() {
+  return (
+    <section className="w-full bg-background border-b border-border">
+      <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+        <SectionHeader
+          label="Shop by Department"
+          title="Men, Women & Kids."
+          action={<LinkText to="/shop">View all pieces →</LinkText>}
+        />
+        <div className="grid gap-5 md:grid-cols-3">
+          {departmentShowcase.map((dept) => (
+            <Link
+              key={dept.id}
+              to="/shop"
+              search={{ department: dept.department } as never}
+              className="group relative aspect-[4/5] overflow-hidden rounded-md bg-muted focus-veloura"
+            >
+              <img
+                src={dept.image}
+                alt={`${dept.name} collection`}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80 tabular-nums">
+                  {dept.countLabel}
+                </p>
+                <h3 className="mt-1 font-display text-4xl leading-none">{dept.name}</h3>
+                <p className="mt-2 text-xs text-white/85">{dept.subtitle}</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-white underline underline-offset-4">
+                  Explore {dept.name} <ArrowRight className="size-3.5" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 function TrustStrip() {
@@ -543,99 +814,126 @@ const SkeletonCard = () => (
   </div>
 );
 
-function NewArrivalsShelf({ products: shelfProducts }: { products: Product[] }) {
-  return (
-    <section className="store-section">
-      <SectionHeader
-        label="THE EVERYDAY LINEUP"
-        title="Men's Essentials. Sorted."
-        action={<LinkText to="/new-arrivals">Shop all new arrivals →</LinkText>}
-      />
-      <p className="mb-7 max-w-lg text-sm leading-6 text-muted-foreground">
-        Start with a clean tee, add an easy layer, finish with your favourite trousers.
-      </p>
-      {shelfProducts.length === 0 ? (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4">
-          {[0, 1, 2, 3].map(i => <SkeletonCard key={i} />)}
-        </div>
-      ) : (
-        <ProductGrid products={shelfProducts} />
-      )}
-    </section>
-  );
-}
+function SignatureEditShelf({ products: allProducts }: { products: Product[] }) {
+  const [tab, setTab] = useState<"featured" | "Mens" | "Womens" | "Kids" | "under5k">("featured");
 
-function BestSellersShelf({
-  products: shelfProducts,
-  newItems,
-}: {
-  products: Product[];
-  newItems: Product[];
-}) {
-  const [tab, setTab] = useState<"best" | "new">("best");
-  const displayed = tab === "best" ? shelfProducts : newItems;
+  const tabs: Array<{ id: typeof tab; label: string; href: "/shop"; department?: "Mens" | "Womens" | "Kids" }> = [
+    { id: "featured", label: "Featured", href: "/shop" },
+    { id: "Mens", label: "Men", href: "/shop", department: "Mens" },
+    { id: "Womens", label: "Women", href: "/shop", department: "Womens" },
+    { id: "Kids", label: "Kids", href: "/shop", department: "Kids" },
+    { id: "under5k", label: "Under Rs. 5,000", href: "/shop" },
+  ];
+
+  const displayed = useMemo(() => {
+    if (tab === "Mens") return allProducts.filter((p) => matchesDepartment(p.audience, "Mens")).slice(0, 8);
+    if (tab === "Womens") return allProducts.filter((p) => matchesDepartment(p.audience, "Womens")).slice(0, 8);
+    if (tab === "Kids") return allProducts.filter((p) => matchesDepartment(p.audience, "Kids")).slice(0, 8);
+    if (tab === "under5k") return allProducts.filter((p) => productPrice(p) < 5000).slice(0, 8);
+    return allProducts.filter((p) => p.featured).slice(0, 8);
+  }, [allProducts, tab]);
+
+  const activeTabMeta = tabs.find((t) => t.id === tab) ?? tabs[0]!;
+
   return (
-    <section className="store-section bg-secondary -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
-      <SectionHeader
-        label="THE SIGNATURE EDIT"
-        title="Pieces Worth Coming Back To."
-      />
-      {/* Tab switcher */}
-      <div className="mb-7 flex gap-6 border-b border-border">
-        {(["best", "new"] as const).map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`pb-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors focus-veloura
-              ${tab === t
-                ? "border-b-2 border-foreground text-foreground"
-                : "text-muted-foreground hover:text-foreground"}`}
-          >
-            {t === "best" ? "Best Sellers" : "New In"}
-          </button>
-        ))}
-      </div>
-      {displayed.length === 0 ? (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4">
-          {[0, 1, 2, 3].map(i => <SkeletonCard key={i} />)}
+    <section className="w-full border-t border-border bg-secondary">
+      <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              The Signature Edit
+            </p>
+            <h2 className="mt-2 font-display text-4xl leading-tight sm:text-5xl text-balance">
+              Core Pieces for Every Rotation.
+            </h2>
+          </div>
+
+          <div role="tablist" aria-label="Filter signature edit" className="flex flex-wrap gap-1 rounded-md border border-border bg-background p-1">
+            {tabs.map((item) => (
+              <button
+                key={item.id}
+                role="tab"
+                type="button"
+                aria-selected={tab === item.id}
+                onClick={() => setTab(item.id)}
+                className={`whitespace-nowrap rounded-sm px-3.5 py-2 text-xs font-medium transition-colors focus-veloura ${
+                  tab === item.id
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
-      ) : (
-        <ProductGrid products={displayed} />
-      )}
+
+        <div className="mt-10">
+          {displayed.length === 0 ? (
+            <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <SkeletonCard key={i} />
+              ))}
+            </div>
+          ) : (
+            <ProductGrid products={displayed} />
+          )}
+        </div>
+
+        <div className="mt-12 flex justify-center">
+          <Button asChild variant="outline" size="lg">
+            <Link
+              to={activeTabMeta.href}
+              {...(activeTabMeta.department ? { search: { department: activeTabMeta.department } as never } : {})}
+            >
+              View all {activeTabMeta.label.toLowerCase()} <ArrowRight className="size-4" />
+            </Link>
+          </Button>
+        </div>
+      </div>
     </section>
   );
 }
 
 function FeaturedCampaignJackets() {
   return (
-    <section className="store-section bg-primary text-primary-foreground -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
-      <div className="mx-auto grid max-w-[1400px] items-center gap-10 lg:grid-cols-2">
-        {/* Image */}
-        <div className="overflow-hidden rounded-xl">
+    <section className="w-full bg-primary text-primary-foreground">
+      <div className="mx-auto grid max-w-[1440px] items-stretch lg:grid-cols-2">
+        <div className="relative min-h-[380px] overflow-hidden bg-zinc-900 lg:min-h-[600px]">
           <img
             src={campaignImages.one}
-            alt="VEL0URA APPAREL jacket campaign"
-            width={900}
-            height={1100}
+            alt="Veloura Apparel charcoal wool jacket paired with tailored black trousers"
+            width={1200}
+            height={900}
             loading="lazy"
-            className="h-full w-full object-cover"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover object-top"
           />
         </div>
-        {/* Text */}
-        <div>
-          <p className="editorial-label text-primary-foreground/70">BUILT FOR YOUR EVERYDAY</p>
-          <h2 className="mt-4 font-display text-5xl leading-tight sm:text-7xl">
-            The Jacket Edit.
-          </h2>
-          <p className="mt-5 max-w-md leading-7 text-primary-foreground/80">
-            Layers made for every season. Refined silhouettes designed to work
-            with the rest of your wardrobe.
+        <div className="flex flex-col justify-center px-6 py-16 sm:px-10 lg:px-16 lg:py-24">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-primary-foreground/65">
+            Outerwear Capsule
           </p>
-          <Button asChild variant="secondary" className="mt-8">
-            <Link to="/shop" search={{ category: "Jackets" } as never}>
-              Shop Jackets <ArrowRight />
+          <h2 className="mt-4 font-display text-5xl leading-[1.05] text-primary-foreground sm:text-6xl text-balance">
+            Built for the Layering Season.
+          </h2>
+          <p className="mt-6 max-w-md text-sm leading-7 text-primary-foreground/80">
+            Full-grain matte black leather and compact wool zip silhouettes tailored with structured shoulders and tonal hardware — engineered to anchor the rest of your wardrobe.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-5">
+            <Button asChild variant="secondary" size="lg">
+              <Link to="/shop" search={{ category: "Jackets" } as never}>
+                Shop Jackets <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+            <Link
+              to="/collections"
+              search={{ collection: "outerwear" } as never}
+              className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground underline underline-offset-4 hover:text-primary-foreground/80 transition-colors"
+            >
+              Explore Capsule
             </Link>
-          </Button>
+          </div>
         </div>
       </div>
     </section>
@@ -758,7 +1056,7 @@ function MarqueeStrip() {
   if (!items.length) return null;
   const row = [...items, ...items];
   return (
-    <div className="overflow-hidden border-y border-border bg-primary py-4 text-primary-foreground" aria-label="VEL0URA APPAREL announcements">
+    <div className="overflow-hidden border-y border-border bg-primary py-4 text-primary-foreground" aria-label="VELOURA APPAREL announcements">
       <div className="marquee-track flex w-max gap-12 whitespace-nowrap">
         {row.map((item, i) => (
           <span key={i} aria-hidden={i >= items.length} className="flex items-center gap-12 text-xs font-semibold uppercase tracking-[0.28em]">
@@ -832,115 +1130,120 @@ function DealsShowcase() {
 // ── REBUILT: Collections Strip — spec-compliant horizontal scroll ────────────
 function CollectionsStrip() {
   const { data: collectionsData } = useCollections();
-  const collections = (collectionsData?.collections ?? []).filter(c => c.active !== false);
-  if (!collections.length) return null;
+  const dbCollections = (collectionsData?.collections ?? []).filter((c) => c.active !== false);
+  const items = dbCollections.length
+    ? dbCollections.map((c) => ({
+        id: c.id,
+        slug: c.slug,
+        name: c.name,
+        tagline: c.tagline ?? "",
+        image: c.image_url ? assetUrl(c.image_url) : "",
+      }))
+    : curatedCollections;
 
   return (
-    <section className="store-section overflow-hidden">
-      <SectionHeader
-        label="CURATED FOR YOU"
-        title="Explore the Collections."
-        action={<LinkText to="/collections">All collections</LinkText>}
-      />
-      <div
-        className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory
-          [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {collections.map(col => (
-          <Link
-            key={col.id}
-            to="/collections"
-            search={{ collection: col.slug } as never}
-            className="group relative shrink-0 snap-start overflow-hidden rounded-2xl focus-veloura"
-            style={{ width: "clamp(220px, 28vw, 260px)", aspectRatio: "3/4" }}
-          >
-            {col.image_url ? (
-              <img
-                src={assetUrl(col.image_url)}
-                alt={col.name}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            ) : (
-              <div className="h-full w-full bg-secondary" />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-              <p className="font-display text-xl font-semibold leading-tight">{col.name}</p>
-              {col.tagline && (
-                <p className="mt-1 text-xs text-white/70">{col.tagline}</p>
-              )}
-            </div>
-          </Link>
-        ))}
+    <section className="w-full border-t border-border bg-background">
+      <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+        <SectionHeader
+          label="Curated Edits"
+          title="Explore the Collections."
+          action={<LinkText to="/collections">All collections →</LinkText>}
+        />
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {items.slice(0, 5).map((col) => (
+            <Link
+              key={col.id}
+              to="/collections"
+              search={{ collection: col.slug } as never}
+              className="group relative aspect-[3/4] overflow-hidden rounded-md bg-muted focus-veloura"
+            >
+              {col.image ? (
+                <img
+                  src={col.image}
+                  alt={col.name}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : null}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                <p className="font-display text-2xl leading-tight">{col.name}</p>
+                {col.tagline ? (
+                  <p className="mt-1 text-xs text-white/80 line-clamp-1">{col.tagline}</p>
+                ) : null}
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-function BudgetSection({ products: budgetProducts }: { products: Product[] }) {
-  if (!budgetProducts.length) return null;
-  return (
-    <section className="store-section bg-secondary -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
-      <SectionHeader
-        label="EASY ON THE BUDGET"
-        title="Everyday Essentials Under Rs. 5,000."
-        action={<LinkText to="/shop">Shop Essentials</LinkText>}
-      />
-      <ProductGrid products={budgetProducts} />
-    </section>
-  );
-}
-
-function MensOutfitsSection() {
-  const { data: catData } = useCategories();
-  const allCats = catData?.categories ?? [];
-
-  const TILES = [
-    { name: "Men's Outfits",     slug: "mens-outfits",     category: "mens-outfits",     fallbackImg: campaignImages.two,   gradient: "from-stone-900/80 to-zinc-800/80" },
-    { name: "Leather Jackets",   slug: "leather-jackets",   category: "leather-jackets",   fallbackImg: campaignImages.one,   gradient: "from-amber-950/80 to-stone-900/80" },
-    { name: "Shirts & Trousers", slug: "shirts",            category: "shirts",            fallbackImg: campaignImages.three, gradient: "from-zinc-900/80 to-slate-800/80" },
-  ];
+function CustomerReviewsSection() {
+  const { data } = useReviews();
+  const liveReviews = data?.reviews ?? [];
+  const shown = liveReviews.length >= 3
+    ? liveReviews.slice(0, 3).map((r) => ({
+        id: r.id,
+        customer_name: r.customer_name,
+        city: "Verified Buyer",
+        rating: r.rating || 5,
+        title: r.title ?? "Verified purchase",
+        body: r.body ?? "",
+        item: "",
+      }))
+    : defaultCustomerReviews;
 
   return (
-    <section className="store-section">
-      <SectionHeader
-        label="COMPLETE THE LOOK"
-        title="Men's Outfits & Signature Layers."
-      />
-      <p className="mb-7 max-w-lg text-sm leading-6 text-muted-foreground">
-        Contemporary silhouettes, genuine leather jackets, and coordinated sets designed for confident modern style.
-      </p>
-      <div className="grid gap-4 md:grid-cols-3">
-        {TILES.map(tile => {
-          const cat = allCats.find(c => c.slug === tile.slug || c.name === tile.name);
-          const img = cat?.image_url ? assetUrl(cat.image_url) : tile.fallbackImg;
-          return (
-            <Link
-              key={tile.slug}
-              to="/collections"
-              search={{ category: tile.category } as never}
-              className="group relative overflow-hidden rounded-xl focus-veloura"
-              style={{ minHeight: 320 }}
+    <section className="w-full border-t border-border bg-secondary">
+      <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              Customer Feedback
+            </p>
+            <h2 className="mt-2 font-display text-4xl leading-tight sm:text-5xl text-balance">
+              Worn & Reviewed Across Pakistan.
+            </h2>
+          </div>
+          <p className="text-xs text-muted-foreground tabular-nums">
+            4.8 / 5 average fit & fabric rating
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {shown.map((review) => (
+            <blockquote
+              key={review.id}
+              className="flex flex-col justify-between rounded-md border border-border bg-card p-6"
             >
-              {img ? (
-                <img
-                  src={img}
-                  alt={tile.name}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div className={`absolute inset-0 bg-gradient-to-br ${tile.gradient}`} />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                <p className="font-display text-2xl font-semibold">{tile.name}</p>
-                <p className="mt-1 text-sm text-white/70">Discover the edit →</p>
+              <div>
+                <p className="text-xs tracking-[0.16em] text-sage" aria-label={`${review.rating} out of 5 stars`}>
+                  {"★".repeat(Math.min(5, Math.max(1, Math.round(review.rating))))}
+                </p>
+                <p className="mt-4 font-display text-2xl leading-snug text-foreground">
+                  {review.title}
+                </p>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                  {review.body}
+                </p>
               </div>
-            </Link>
-          );
-        })}
+              <footer className="mt-6 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+                <span className="font-semibold text-foreground">{review.customer_name}</span>
+                {" · "}
+                <span>{review.city}</span>
+                {review.item ? (
+                  <>
+                    {" · "}
+                    <span>{review.item}</span>
+                  </>
+                ) : null}
+              </footer>
+            </blockquote>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -948,36 +1251,38 @@ function MensOutfitsSection() {
 
 function BrandStorySection() {
   return (
-    <section className="store-section -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
-      <div
-        className="mx-auto grid max-w-[1400px] overflow-hidden rounded-xl
-          lg:grid-cols-2"
-      >
-        {/* Image side */}
-        <div className="relative min-h-[400px] overflow-hidden lg:min-h-[560px]">
-          <img
-            src={campaignImages.two}
-            alt="VEL0URA APPAREL brand story"
-            width={900}
-            height={1100}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        </div>
-        {/* Text side — charcoal bg */}
-        <div className="flex flex-col justify-center bg-primary px-8 py-12 text-primary-foreground lg:px-14">
-          <p className="editorial-label text-primary-foreground/70">OUR APPROACH</p>
-          <h2 className="mt-4 font-display text-5xl leading-tight sm:text-6xl">
-            Less Noise.<br />More Character.
-          </h2>
-          <p className="mt-6 max-w-md leading-7 text-primary-foreground/80">
-            VEL0URA APPAREL brings together modern silhouettes, versatile essentials,
-            and considered details for a wardrobe that feels personal, confident,
-            and timeless.
-          </p>
-          <Button asChild variant="secondary" className="mt-8 w-fit">
-            <Link to="/about">Discover Our Story <ArrowRight /></Link>
-          </Button>
+    <section className="w-full bg-background">
+      <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+        <div className="grid overflow-hidden rounded-md border border-border lg:grid-cols-2 lg:items-stretch">
+          <div className="relative min-h-[360px] overflow-hidden bg-muted lg:min-h-[500px]">
+            <img
+              src={campaignImages.two}
+              alt="Veloura Apparel ivory shirt and sage overshirt styled with tailored trousers"
+              width={1200}
+              height={900}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover object-top"
+            />
+          </div>
+          <div className="flex flex-col justify-center bg-card px-8 py-12 sm:px-12 lg:px-14">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              Our Approach
+            </p>
+            <h2 className="mt-4 font-display text-4xl leading-tight sm:text-5xl text-balance">
+              Less Noise. More Character.
+            </h2>
+            <p className="mt-5 max-w-md text-sm leading-7 text-muted-foreground">
+              Veloura Apparel focuses on quiet proportions, dense natural cottons, and supple full-grain leather — pieces designed to sit cleanly in your daily rotation without loud branding or passing trends.
+            </p>
+            <div className="mt-8">
+              <Button asChild variant="outline">
+                <Link to="/about">
+                  Discover Our Story <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -996,7 +1301,7 @@ function DropBanner() {
     <Reveal as="section" className="px-5 sm:px-8 lg:px-12">
       <Link to={ctaHref} className="group relative mx-auto block h-[78vh] min-h-[520px] max-w-[1500px] overflow-hidden rounded-sm focus-veloura">
         <Parallax className="absolute inset-0" speed={0.1}>
-          <img src={img} alt={deal?.title ?? "VEL0URA APPAREL Drop"} width={1600} height={912} loading="lazy" className="h-full w-full scale-110 object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-[1.16]" />
+          <img src={img} alt={deal?.title ?? "VELOURA APPAREL Drop"} width={1600} height={912} loading="lazy" className="h-full w-full scale-110 object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-[1.16]" />
         </Parallax>
         <div className="absolute inset-0 bg-gradient-to-r from-primary/60 via-primary/15 to-transparent" />
         <div className="relative flex h-full flex-col justify-between p-8 text-primary-foreground sm:p-12 lg:p-16">
@@ -1021,7 +1326,7 @@ function SplitBanners() {
     <section className="mx-auto grid max-w-[1500px] gap-5 px-5 py-20 sm:px-8 md:grid-cols-[1.1fr_0.9fr] lg:px-12">
       <Reveal>
         <Link to="/shop" className="lift group relative block h-[560px] overflow-hidden rounded-sm focus-veloura">
-          <img src={bannerAccessories} alt="VEL0URA APPAREL accessories: tote, sneakers and jewelry" width={1200} height={1408} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
+          <img src={bannerAccessories} alt="VELOURA APPAREL accessories: tote, sneakers and jewelry" width={1200} height={1408} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
           <div className="absolute inset-x-5 bottom-5 glass-panel-strong rounded-sm p-6">
             <p className="editorial-label">The Finishing Edit</p>
             <h3 className="mt-2 font-display text-4xl leading-none">Accessories, considered.</h3>
@@ -1035,15 +1340,15 @@ function SplitBanners() {
             <p className="text-xs font-semibold uppercase tracking-[0.28em]">Members preview</p>
             <div>
               <p className="font-display text-7xl leading-none sm:text-8xl">15% <span className="text-4xl">off</span></p>
-              <p className="mt-3 max-w-xs text-sm leading-6 text-primary-foreground/85">Your first VEL0URA APPAREL order when you join the VEL0URA APPAREL World.</p>
+              <p className="mt-3 max-w-xs text-sm leading-6 text-primary-foreground/85">Your first VELOURA APPAREL order when you join the VELOURA APPAREL World.</p>
               <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em]">Shop now <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
             </div>
           </Link>
           <Link to="/journal" className="lift group relative flex-1 overflow-hidden rounded-sm focus-veloura">
-            <img src={campaignImages.three} alt="VEL0URA APPAREL Journal story" width={1600} height={1200} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
+            <img src={campaignImages.three} alt="VELOURA APPAREL Journal story" width={1600} height={1200} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
             <div className="absolute inset-0 bg-primary/35" />
             <div className="relative flex h-full flex-col justify-end p-8 text-primary-foreground">
-              <p className="text-xs font-semibold uppercase tracking-[0.28em]">VEL0URA APPAREL Journal</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.28em]">VELOURA APPAREL Journal</p>
               <h3 className="mt-2 font-display text-4xl leading-none">Inside AW26</h3>
             </div>
           </Link>
@@ -1054,46 +1359,158 @@ function SplitBanners() {
 }
 
 function HeroCarousel() {
- const [index,setIndex]=useState(0);const [paused,setPaused]=useState(false);const touchStart=useRef<number|null>(null);
- const { data: heroData } = useHeroSlides();
- const slides = heroData?.slides?.length
-   ? heroData.slides.map(s => ({
-       label: s.eyebrow ?? '',
-       headline: s.title ?? '',
-       text: s.description ?? '',
-       cta: s.cta_label ?? 'Shop now',
-       ctaPath: (s.cta_href ?? '/shop') as '/shop' | '/collections' | '/new-arrivals',
-       image: s.image_url ? assetUrl(s.image_url) : '',
-       product: s.title ?? '',
-       badge: null as string | null,
-     }))
-   : [];
- const slide = slides[index] ?? slides[0];
- useEffect(()=>{if(paused || prefersReducedMotion())return;const timer=window.setInterval(()=>setIndex(i=>(i+1)%slides.length),6500);return()=>window.clearInterval(timer);},[paused, slides.length]);
- const go=(direction:number)=>setIndex(i=>(i+direction+slides.length)%slides.length);
- if (apiEnabled && !slides.length) return <div className='veloura-hero relative overflow-hidden bg-primary animate-pulse' style={{minHeight:'70vh'}} aria-hidden='true' />;
- if(!slide)return null;
- return <section id="hero" aria-roledescription="carousel" aria-label="VEL0URA APPAREL campaign" className="veloura-hero relative overflow-hidden bg-primary" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onTouchStart={e=>{touchStart.current=e.touches[0]?.clientX??null;}} onTouchEnd={e=>{const start=touchStart.current;if(start===null)return;const end=e.changedTouches[0]?.clientX??start;if(start-end>40)go(1);if(end-start>40)go(-1);touchStart.current=null;}}>
- {slides.map((hero,i)=><img key={hero.headline || i} src={hero.image} alt={i===index ? `${hero.product ?? ''} seasonal campaign` : ""} aria-hidden={i!==index} width={1600} height={1200} loading={i===0?'eager':'lazy'} fetchPriority={i===0?'high':'auto'} className={`hero-image absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${i===index?'opacity-100':'opacity-0'}`} />)}
- <div className="hero-shade absolute inset-0" />
- <div className="hero-inner relative z-10 mx-auto flex h-full max-w-[1500px] flex-col justify-end text-primary-foreground">
- <div key={index} className="hero-stagger hero-copy">
-  <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/90">{slide.label.toUpperCase()}</p>
-  <h1 className="hero-title mt-4 font-display uppercase tracking-tight text-white font-extrabold leading-[0.92]">VELOURA<br />APPAREL</h1>
-  <p className="mt-4 text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-white/95">{slide.headline.toUpperCase()}</p>
-  <p className="mt-3 max-w-lg text-sm sm:text-base font-medium leading-relaxed text-white/85">{slide.text}</p>
-  <div className="mt-6 flex flex-wrap gap-3">
-    <Button asChild size="lg" className="bg-white text-black font-bold uppercase tracking-wider text-xs px-7 py-3.5 hover:bg-neutral-200 transition-colors shadow-lg">
-      <Link to={slide.ctaPath}>{slide.cta.toUpperCase()}<ArrowRight className="size-4 ml-1.5" /></Link>
-    </Button>
-    <Button asChild variant="outline" size="lg" className="border-2 border-white/80 text-white font-bold uppercase tracking-wider text-xs px-7 py-3.5 hover:bg-white hover:text-black transition-colors">
-      <Link to="/collections">THE COLLECTION</Link>
-    </Button>
-  </div>
-  {slide.badge ? <p className="mt-4 text-xs font-bold uppercase tracking-wider text-white/80">{slide.badge.toUpperCase()}</p> : null}
- </div>
- <div className="mt-8 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-primary-foreground/30 pt-4"><div className="flex items-center gap-3"><span className="text-xs">{String(index+1).padStart(2,"0")} / {String(slides.length).padStart(2,"0")}</span>{slides.map((h,i)=><Button key={h.headline || i} variant="ghost" size="icon" className="size-7 hover:bg-primary/20" aria-label={`Go to slide ${i+1}`} aria-current={i===index} onClick={()=>setIndex(i)}><span className={`block h-0.5 w-5 ${i===index?'bg-primary-foreground':'bg-primary-foreground/40'}`} /></Button>)}</div><div className="flex"><Button variant="ghost" size="icon" className="text-primary-foreground" aria-label={paused?'Play hero slides':'Pause hero slides'} onClick={()=>setPaused(v=>!v)}>{paused?<Play />:<Pause />}</Button><Button variant="ghost" size="icon" className="text-primary-foreground" onClick={()=>go(-1)} aria-label="Previous hero slide"><ArrowLeft /></Button><Button variant="ghost" size="icon" className="text-primary-foreground" onClick={()=>go(1)} aria-label="Next hero slide"><ArrowRight /></Button></div></div>
- </div></section>;
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchStart = useRef<number | null>(null);
+  const { data: heroData } = useHeroSlides();
+
+  const sourceSlides = heroData?.slides?.length ? heroData.slides : defaultHeroSlides;
+  const slides = sourceSlides.map((s) => ({
+    label: s.eyebrow ?? "",
+    headline: s.title ?? "Refined Layers for Every Day.",
+    text: s.description ?? "",
+    cta: s.cta_label ?? "Shop the Collection",
+    ctaHref: s.cta_href ?? "/shop",
+    image: s.image_url ? assetUrl(s.image_url) : campaignImages.one,
+  }));
+
+  const slide = slides[index] ?? slides[0];
+
+  useEffect(() => {
+    if (paused || prefersReducedMotion() || slides.length <= 1) return;
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), 6500);
+    return () => window.clearInterval(timer);
+  }, [paused, slides.length]);
+
+  const go = (direction: number) => setIndex((i) => (i + direction + slides.length) % slides.length);
+  if (!slide) return null;
+
+  const isAccessoriesCta = slide.ctaHref.includes("category=Accessories");
+
+  return (
+    <section
+      id="hero"
+      aria-roledescription="carousel"
+      aria-label="Veloura Apparel campaign"
+      className="veloura-hero relative overflow-hidden bg-primary"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={(e) => {
+        touchStart.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        const start = touchStart.current;
+        if (start === null) return;
+        const end = e.changedTouches[0]?.clientX ?? start;
+        if (start - end > 40) go(1);
+        if (end - start > 40) go(-1);
+        touchStart.current = null;
+      }}
+    >
+      {slides.map((hero, i) => (
+        <img
+          key={hero.headline || i}
+          src={hero.image}
+          alt={i === index ? hero.headline : ""}
+          aria-hidden={i !== index}
+          width={1600}
+          height={1067}
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchPriority={i === 0 ? "high" : "auto"}
+          referrerPolicy="no-referrer"
+          className={`hero-image absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+            i === index ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ))}
+      <div className="hero-shade absolute inset-0" />
+      <div className="hero-inner relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end text-primary-foreground">
+        <div key={index} className="hero-stagger hero-copy max-w-2xl">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/85">
+            {slide.label}
+          </p>
+          <h1 className="hero-title mt-4 font-display font-normal text-white text-balance">
+            {slide.headline}
+          </h1>
+          <p className="mt-5 max-w-lg text-sm leading-7 text-white/85 sm:text-base">
+            {slide.text}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-5">
+            <Button
+              asChild
+              size="lg"
+              className="bg-white text-black font-semibold px-7 hover:bg-neutral-200 transition-colors"
+            >
+              {isAccessoriesCta ? (
+                <Link to="/shop" search={{ category: "Accessories" } as never}>
+                  {slide.cta} <ArrowRight className="size-4" />
+                </Link>
+              ) : (
+                <Link to={(slide.ctaHref.startsWith("/") ? slide.ctaHref : "/shop") as "/shop" | "/new-arrivals" | "/collections" | "/sale"}>
+                  {slide.cta} <ArrowRight className="size-4" />
+                </Link>
+              )}
+            </Button>
+            <Link
+              to="/new-arrivals"
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-white underline underline-offset-4 hover:text-white/80 transition-colors"
+            >
+              Explore New Arrivals
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-white/25 pt-4">
+          <div className="flex items-center gap-3">
+            <span className="text-xs tabular-nums text-white/90">
+              {String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
+            </span>
+            {slides.map((h, i) => (
+              <button
+                key={h.headline || i}
+                type="button"
+                aria-label={`Go to slide ${i + 1}`}
+                aria-current={i === index}
+                onClick={() => setIndex(i)}
+                className="flex h-6 items-center px-1 focus-veloura"
+              >
+                <span className={`block h-0.5 w-6 transition-colors ${i === index ? "bg-white" : "bg-white/35"}`} />
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/15 hover:text-white"
+              aria-label={paused ? "Play hero slides" : "Pause hero slides"}
+              onClick={() => setPaused((v) => !v)}
+            >
+              {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/15 hover:text-white"
+              onClick={() => go(-1)}
+              aria-label="Previous hero slide"
+            >
+              <ArrowLeft className="size-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/15 hover:text-white"
+              onClick={() => go(1)}
+              aria-label="Next hero slide"
+            >
+              <ArrowRight className="size-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
 export function SectionHeader({ label, title, action }: { label: string; title: string; action?: React.ReactNode }) {
   return (
@@ -1121,40 +1538,123 @@ export function ProductGrid({ products: shownProducts }: { products: Product[] }
 
 export function ProductCard({ product }: { product: Product }) {
   const { toggleWishlist, isWishlisted } = useVelouraStore();
+  const { ids: compareIds, toggle: toggleCompare } = useCompareList();
   const wished = isWishlisted(product.id);
-  const [quickOpen,setQuickOpen]=useState(false);
+  const compared = compareIds.includes(product.id);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
+
+  // Single quiet label max per card (no stacked badge sandwich)
+  const tagLabel =
+    product.salePrice && product.price > product.salePrice
+      ? `−${Math.round((1 - product.salePrice / product.price) * 100)}%`
+      : product.newArrival
+        ? "New"
+        : product.bestSeller
+          ? "Bestseller"
+          : null;
+
   return (
-    <article className="group relative">
+    <article className="group relative flex flex-col">
       <Link to="/product/$slug" params={{ slug: product.slug }} className="focus-veloura block">
-        <Tilt max={5}>
-        <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-muted shadow-sm">
-          <img src={product.images[0] ?? ""} alt={product.name} width={900} height={1125} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
-          {product.images[1] ? <img src={product.images[1]} alt={`${product.name} alternate view`} width={900} height={1125} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> : null}
-          <div className="absolute left-2 top-2 flex max-w-[65%] flex-col items-start gap-1">
-            {product.newArrival ? <Badge>NEW</Badge> : null}
-            {product.bestSeller ? <Badge>BESTSELLER</Badge> : null}
-            {product.stock < 8 ? <Badge>LOW STOCK</Badge> : null}
-            {product.salePrice && product.price > 0 && (
-              <span className="rounded-full bg-red-600 px-2.5 py-0.5 text-[0.6rem] font-bold text-white">
-                {Math.round((1 - product.salePrice / product.price) * 100)}% OFF
-              </span>
-            )}
-          </div>
+        <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-muted">
+          <img
+            src={product.images[0] ?? ""}
+            alt={product.name}
+            width={900}
+            height={1125}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+          {product.images[1] ? (
+            <img
+              src={product.images[1]}
+              alt={`${product.name} alternate view`}
+              width={900}
+              height={1125}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            />
+          ) : null}
+          {tagLabel ? (
+            <span className="absolute left-3 top-3 rounded-sm bg-background/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground backdrop-blur-sm tabular-nums">
+              {tagLabel}
+            </span>
+          ) : null}
         </div>
-        </Tilt>
       </Link>
-      <Button
-        variant="glass"
-        size="icon"
-        className="absolute right-3 top-3 h-9 w-9"
-        onClick={() => toggleWishlist(product.id)}
-        aria-label={wished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-      >
-        <Heart className={wished ? "fill-current text-sage" : ""} />
-      </Button>
-      <div className="mt-4 min-w-0"><Link to="/product/$slug" params={{slug:product.slug}} className="block text-sm font-semibold">{product.name.replace("VEL0URA APPAREL ","")}</Link><p className="my-2 text-xs text-muted-foreground">{product.category}</p><Price product={product} /><div className="mt-3 flex gap-2">{product.colors.map(color=><span title={color} key={color} className={`swatch swatch-${color.toLowerCase()}`} />)}</div></div>
-      <Button variant="outline" size="sm" className="mt-4 w-full md:opacity-0 md:group-hover:opacity-100 md:transition-opacity" onClick={()=>setQuickOpen(true)}>Quick Add <Plus /></Button>
-      {quickOpen ? <QuickAdd product={product} onClose={()=>setQuickOpen(false)} /> : null}
+
+      {/* Stacked clean action icons */}
+      <div className="absolute right-3 top-3 flex flex-col gap-1.5">
+        <Button
+          variant="glass"
+          size="icon"
+          className="h-8 w-8 rounded-full"
+          onClick={() => toggleWishlist(product.id)}
+          aria-label={wished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+        >
+          <Heart className={`size-4 ${wished ? "fill-current text-sage" : ""}`} />
+        </Button>
+        <Button
+          variant="glass"
+          size="icon"
+          className="h-8 w-8 rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
+          onClick={() => setQuickViewOpen(true)}
+          aria-label={`Quick view ${product.name}`}
+          title="Quick View"
+        >
+          <Eye className="size-3.5" />
+        </Button>
+        <Button
+          variant="glass"
+          size="icon"
+          className={`h-8 w-8 rounded-full transition-opacity duration-200 ${
+            compared
+              ? "opacity-100 ring-1 ring-sage text-sage"
+              : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          }`}
+          onClick={() => toggleCompare(product.id, product.name)}
+          aria-label={compared ? `Remove ${product.name} from compare` : `Compare ${product.name}`}
+          title={compared ? "Remove from compare" : "Compare"}
+        >
+          <Scale className="size-3.5" />
+        </Button>
+      </div>
+
+      <div className="mt-3.5 flex flex-1 flex-col">
+        <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+          {product.category}
+        </p>
+        <Link
+          to="/product/$slug"
+          params={{ slug: product.slug }}
+          className="mt-1 block text-sm font-semibold leading-snug text-foreground hover:text-sage transition-colors"
+        >
+          {product.name.replace(/^VEL[0O]URA APPAREL\s+/i, "")}
+        </Link>
+        <div className="mt-1.5 tabular-nums">
+          <Price product={product} />
+        </div>
+        <div className="mt-2.5 flex items-center gap-1.5">
+          {product.colors.map((color) => (
+            <span title={color} key={color} className={`swatch swatch-${color.toLowerCase()}`} />
+          ))}
+        </div>
+        <div className="mt-auto pt-4">
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full"
+            onClick={() => setQuickOpen(true)}
+          >
+            Quick Add <Plus className="size-3.5" />
+          </Button>
+        </div>
+      </div>
+      {quickOpen ? <QuickAdd product={product} onClose={() => setQuickOpen(false)} /> : null}
+      {quickViewOpen ? <QuickViewModal product={product} onClose={() => setQuickViewOpen(false)} /> : null}
     </article>
   );
 }
@@ -1185,63 +1685,70 @@ function BentoTile({ to, search, img, alt, tag, title, note, className = "" }: {
   </Link>;
 }
 
-const FALLBACK_CATS = [
-  { id: "f1", name: "Jackets",     slug: "Jackets",     image_url: campaignImages.one   },
-  { id: "f2", name: "T-Shirts",    slug: "T-Shirts",    image_url: campaignImages.two   },
-  { id: "f3", name: "Shirts",      slug: "Shirts",      image_url: campaignImages.three },
-  { id: "f4", name: "Men's Outfits", slug: "Men's Outfits", image_url: campaignImages.two },
-  { id: "f5", name: "Accessories", slug: "Accessories", image_url: bannerAccessories    },
-  { id: "f6", name: "Fragrance",   slug: "Fragrance",   image_url: campaignImages.one   },
-] as const;
-
 function CategorySection({ liveProducts: _liveProducts }: { liveProducts: Product[] }) {
-  const { data: catData, isLoading } = useCategories();
-  const dbCats = (catData?.categories ?? []).filter(c => (c as { active?: boolean }).active !== false);
-  const cats = dbCats.length ? dbCats : FALLBACK_CATS;
+  const [activeDept, setActiveDept] = useState<(typeof SHOP_DEPARTMENTS)[number]>("Mens");
+  const items = departmentCategories[activeDept];
+  const deptLabel = activeDept === "Mens" ? "Men" : activeDept === "Womens" ? "Women" : "Kids";
 
   return (
-    <section className="store-section">
-      <SectionHeader
-        label="DISCOVER YOUR STYLE"
-        title="Find Your Kind of Fit."
-      />
-      {isLoading ? (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {[0, 1, 2, 3, 4, 5].map(i => (
-            <div key={i} className="animate-pulse aspect-[3/4] rounded-lg bg-secondary" />
+    <section className="w-full bg-background">
+      <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="editorial-label">Shop by Category</p>
+            <h2 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">
+              {deptLabel}&rsquo;s Essentials, by Piece.
+            </h2>
+          </div>
+
+          <div role="tablist" aria-label="Choose department categories" className="flex w-fit gap-1 rounded-md border border-border bg-secondary p-1">
+            {SHOP_DEPARTMENTS.map((dept) => {
+              const label = dept === "Mens" ? "Men" : dept === "Womens" ? "Women" : "Kids";
+              return (
+                <button
+                  key={dept}
+                  role="tab"
+                  type="button"
+                  aria-selected={activeDept === dept}
+                  onClick={() => setActiveDept(dept)}
+                  className={`whitespace-nowrap rounded-sm px-4 py-2 text-xs font-medium transition-colors focus-veloura ${
+                    activeDept === dept
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={`grid grid-cols-2 gap-4 sm:grid-cols-3 ${items.length >= 6 ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}>
+          {items.map((cat) => (
+            <Link
+              key={`${activeDept}-${cat.name}`}
+              to="/shop"
+              search={{ department: activeDept, category: cat.slug } as never}
+              className="group flex flex-col focus-veloura"
+            >
+              <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-muted">
+                <img
+                  src={cat.image}
+                  alt={`${deptLabel} ${cat.name}`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <p className="mt-3 font-display text-xl leading-tight text-foreground group-hover:text-sage transition-colors">
+                {cat.name}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{cat.subtitle}</p>
+            </Link>
           ))}
         </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 auto-rows-[220px]">
-          {cats.slice(0, 6).map((cat, i) => {
-            const img = typeof cat.image_url === "string"
-              ? (cat.image_url.startsWith("/") ? assetUrl(cat.image_url) : cat.image_url)
-              : "";
-            return (
-              <Link
-                key={cat.id}
-                to="/collections"
-                search={{ category: cat.slug } as never}
-                className={`group relative overflow-hidden rounded-xl focus-veloura
-                  ${i === 0 ? "row-span-2" : ""}`}
-              >
-                {img && (
-                  <img
-                    src={img}
-                    alt={cat.name}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-                  <p className="font-display text-xl font-semibold leading-tight">{cat.name}</p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      )}
+      </div>
     </section>
   );
 }
@@ -1275,7 +1782,7 @@ function FeaturedProducts() {
             </div>
           </Link>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
-            <img src={campaignImages.four} alt="VEL0URA APPAREL accessories edit" width={1600} height={1200} loading="lazy" className="hidden min-h-[300px] rounded-sm object-cover lg:block" />
+            <img src={campaignImages.four} alt="VELOURA APPAREL accessories edit" width={1600} height={1200} loading="lazy" className="hidden min-h-[300px] rounded-sm object-cover lg:block" />
             <div className="grid gap-6 sm:grid-cols-3 lg:grid-cols-3">
               {rest.map((product) => (
                 <CompactProduct key={product.id} product={product} />
@@ -1289,43 +1796,105 @@ function FeaturedProducts() {
 }
 
 export function BuildYourLook({ liveProducts: propProducts }: { liveProducts?: Product[] } = {}) {
-    const { data: productsData } = useProducts();
+  const { data: productsData } = useProducts();
   const liveProducts = propProducts ?? (productsData?.products?.map(fromBackend) ?? []);
-  const [selectedId, setSelectedId] = useState(liveProducts[0]?.id ?? "");
+  const [bundleId, setBundleId] = useState(lookBundles[0]!.id);
   const { addManyToCart } = useVelouraStore();
-  const selected = liveProducts.find((product) => product.id === selectedId) ?? liveProducts[0];
-  if (!selected) return null;
-  // Recommend from live products — same-category or same-mood, different id
-  const recommendations = liveProducts
-    .filter(p => p.id !== selected.id && (p.category === selected.category || p.mood === selected.mood))
-    .slice(0, 4);
+
+  const activeBundle = lookBundles.find((b) => b.id === bundleId) ?? lookBundles[0]!;
+  const items = activeBundle.slugs
+    .map((slug) => liveProducts.find((p) => p.slug === slug))
+    .filter((p): p is Product => Boolean(p));
+
+  if (items.length === 0) return null;
+
+  const bundleTotal = items.reduce((sum, item) => sum + productPrice(item), 0);
+
   return (
-    <section className="mx-auto max-w-[1500px] px-5 py-20 sm:px-8 lg:px-12">
-      <div className="grid gap-8 rounded-sm glass-panel-strong p-5 sm:p-8 lg:grid-cols-[0.75fr_1.25fr]">
-        <div>
-          <p className="editorial-label">Build Your Look</p>
-          <h2 className="mt-3 font-display text-5xl leading-none">SELECT YOUR PIECE</h2>
-          <label className="mt-8 block text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground" htmlFor="look-piece">
-            Piece
-          </label>
-          <select id="look-piece" value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className="mt-3 w-full rounded-full border border-border bg-secondary px-4 py-3 text-sm focus-veloura">
-            {liveProducts.slice(0, 12).map((product) => (
-              <option key={product.id} value={product.id}>
-                {product.name}
-              </option>
-            ))}
-          </select>
-          <Button variant="editorial" className="mt-6" onClick={() => addManyToCart([selected, ...recommendations].map((product) => ({ product })))}>
-            Add Complete Look
-          </Button>
-        </div>
-        <div>
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Complete the look</p>
-          <div className="grid grid-cols-2 gap-5 lg:grid-cols-5">
-            {[selected, ...recommendations].map((product) => (
-              <CompactProduct key={product.id} product={product} />
+    <section className="w-full bg-background">
+      <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+              Complete the Outfit
+            </p>
+            <h2 className="mt-2 font-display text-4xl leading-tight sm:text-5xl text-balance">
+              Build a Balanced 3-Piece Look.
+            </h2>
+            <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
+              {activeBundle.subtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-1 rounded-md border border-border bg-secondary p-1">
+            {lookBundles.map((bundle) => (
+              <button
+                key={bundle.id}
+                type="button"
+                aria-pressed={bundleId === bundle.id}
+                onClick={() => setBundleId(bundle.id)}
+                className={`whitespace-nowrap rounded-sm px-3.5 py-2 text-xs font-medium transition-colors focus-veloura ${
+                  bundleId === bundle.id
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {bundle.name}
+              </button>
             ))}
           </div>
+        </div>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {items.map((product) => (
+            <Link
+              key={product.id}
+              to="/product/$slug"
+              params={{ slug: product.slug }}
+              className="group flex flex-col focus-veloura"
+            >
+              <div className="aspect-[4/5] overflow-hidden rounded-md bg-muted">
+                <img
+                  src={product.images[0] ?? ""}
+                  alt={product.name}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-3">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                    {product.category}
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-foreground group-hover:text-sage transition-colors">
+                    {product.name}
+                  </p>
+                </div>
+                <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                  {formatPrice(productPrice(product))}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+              3-Piece Look Total
+            </p>
+            <p className="mt-1 font-display text-3xl tabular-nums text-foreground">
+              {formatPrice(bundleTotal)}
+            </p>
+          </div>
+          <Button
+            variant="editorial"
+            size="lg"
+            onClick={() => addManyToCart(items.map((product) => ({ product })))}
+          >
+            Add Complete Look to Bag <ArrowRight className="size-4" />
+          </Button>
         </div>
       </div>
     </section>
@@ -1335,7 +1904,7 @@ export function BuildYourLook({ liveProducts: propProducts }: { liveProducts?: P
 function JournalPreview() {
   const { data } = useBlogPosts();
   const liveArticles = data?.posts?.length
-    ? data.posts.map(p => ({
+    ? data.posts.map((p) => ({
         slug: p.slug,
         title: p.title,
         description: p.excerpt ?? "",
@@ -1347,45 +1916,44 @@ function JournalPreview() {
   if (!liveArticles.length) return null;
 
   return (
-    <section className="store-section">
-      <SectionHeader
-        label="THE VEL0URA JOURNAL"
-        title="Notes on Modern Dressing."
-        action={<LinkText to="/journal">Read journal</LinkText>}
-      />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {liveArticles.slice(0, 3).map(article => (
-          <article key={article.slug} className="group">
-            <Link
-              to="/journal/$slug"
-              params={{ slug: article.slug }}
-              className="focus-veloura block"
-            >
-              <div className="aspect-[16/9] overflow-hidden rounded-lg bg-muted">
-                <img
-                  src={article.image}
-                  alt={article.title}
-                  width={900}
-                  height={506}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
-                />
-              </div>
-              <div className="mt-4">
-                <span className="editorial-label inline-block rounded-full bg-secondary px-3 py-1">
+    <section className="w-full border-t border-border bg-background">
+      <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+        <SectionHeader
+          label="The Veloura Journal"
+          title="Notes on Modern Dressing."
+          action={<LinkText to="/journal">Read journal →</LinkText>}
+        />
+        <div className="grid gap-8 md:grid-cols-3">
+          {liveArticles.slice(0, 3).map((article) => (
+            <article key={article.slug} className="group flex flex-col">
+              <Link to="/journal/$slug" params={{ slug: article.slug }} className="focus-veloura block">
+                <div className="aspect-[16/10] overflow-hidden rounded-md bg-muted">
+                  <img
+                    src={article.image}
+                    alt={article.title}
+                    width={900}
+                    height={560}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <p className="mt-4 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   {article.category}
-                </span>
-                <h3 className="mt-3 font-display text-2xl leading-tight">{article.title}</h3>
+                </p>
+                <h3 className="mt-2 font-display text-2xl leading-snug text-foreground group-hover:text-sage transition-colors">
+                  {article.title}
+                </h3>
                 <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
                   {article.description}
                 </p>
-                <span className="mt-4 inline-block text-xs font-semibold uppercase tracking-[0.18em] underline underline-offset-4">
-                  Read Article →
+                <span className="mt-4 inline-block text-xs font-semibold uppercase tracking-[0.14em] underline underline-offset-4">
+                  Read article
                 </span>
-              </div>
-            </Link>
-          </article>
-        ))}
+              </Link>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -1395,11 +1963,11 @@ function AboutPreview() {
   return (
     <section className="bg-secondary py-20">
       <div className="mx-auto grid max-w-[1500px] gap-8 px-5 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-12">
-        <img src={campaignImages.two} alt="VEL0URA APPAREL everyday design story" width={1600} height={1200} loading="lazy" className="min-h-[520px] w-full rounded-sm object-cover" />
+        <img src={campaignImages.two} alt="VELOURA APPAREL everyday design story" width={1600} height={1200} loading="lazy" className="min-h-[520px] w-full rounded-sm object-cover" />
         <div className="flex flex-col justify-center">
-          <p className="editorial-label">About VEL0URA APPAREL</p>
+          <p className="editorial-label">About VELOURA APPAREL</p>
           <h2 className="mt-4 font-display text-5xl leading-none sm:text-7xl">DESIGNED FOR EVERYDAY.</h2>
-          <p className="mt-6 max-w-md leading-7 text-muted-foreground">VEL0URA APPAREL creates modern essentials focused on clean silhouettes, thoughtful details and effortless style.</p>
+          <p className="mt-6 max-w-md leading-7 text-muted-foreground">VELOURA APPAREL creates modern essentials focused on clean silhouettes, thoughtful details and effortless style.</p>
           <Button asChild variant="outline" className="mt-8 w-fit">
             <Link to="/about">Our Story</Link>
           </Button>
@@ -1423,7 +1991,7 @@ export function NewsletterBand() {
       >
         <p className="editorial-label text-primary-foreground/70">Newsletter</p>
         <h2 className="mt-4 font-display text-5xl leading-none text-primary-foreground sm:text-7xl">JOIN THE VELOURA LIST</h2>
-        <p className="mx-auto mt-5 max-w-xl leading-7 text-primary-foreground/70">Get first access to new collections, exclusive drops and stories from VEL0URA APPAREL.</p>
+        <p className="mx-auto mt-5 max-w-xl leading-7 text-primary-foreground/70">Get first access to new collections, exclusive drops and stories from VELOURA APPAREL.</p>
         <div className="mx-auto mt-8 flex max-w-xl gap-2 border-b border-primary-foreground/30 pb-2">
           <label htmlFor="newsletter-email" className="sr-only">
             Email address
@@ -1433,7 +2001,7 @@ export function NewsletterBand() {
             Subscribe
           </Button>
         </div>
-        {success ? <p className="mt-4 text-sm text-sage">You are subscribed to VEL0URA APPAREL.</p> : null}
+        {success ? <p className="mt-4 text-sm text-sage">You are subscribed to VELOURA APPAREL.</p> : null}
       </form>
     </section>
   );
@@ -1527,27 +2095,68 @@ export function ShopPage({ mode = "all", initialCategory = "All" }: { mode?: "al
       setAvailability={setAvailability}
       sort={sort}
       setSort={setSort}
+      department={department}
     />
   );
 
+  const departmentLabel = department === "Mens" ? "MEN" : department === "Womens" ? "WOMEN" : department === "Kids" ? "KIDS" : null;
+
   return (
     <main className="mx-auto max-w-[1500px] px-5 pb-20 pt-32 sm:px-8 lg:px-12">
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="editorial-label">Shop</p>
-          <h1 className="mt-3 font-display text-6xl leading-none sm:text-8xl">{department ? department.toUpperCase() : mode === "new" ? "NEW ARRIVALS" : mode === "best" ? "BEST SELLERS" : mode === "sale" ? "THE SALE EDIT" : "SHOP VEL0URA APPAREL"}</h1>
+          <h1 className="mt-3 font-display text-6xl leading-none sm:text-8xl">
+            {departmentLabel ?? (mode === "new" ? "NEW ARRIVALS" : mode === "best" ? "BEST SELLERS" : mode === "sale" ? "THE SALE EDIT" : "SHOP VELOURA APPAREL")}
+          </h1>
         </div>
-        <p className="text-sm text-muted-foreground">{filtered.length} pieces</p>
+        <p className="text-sm text-muted-foreground tabular-nums">{filtered.length} pieces</p>
       </div>
+
+      {/* Department switcher */}
+      {mode === "all" ? (
+        <div role="tablist" aria-label="Filter by department" className="mb-8 flex flex-wrap gap-2">
+          <Link
+            to="/shop"
+            search={{} as never}
+            className={`rounded-md border px-4 py-2 text-xs font-medium transition-colors ${
+              !department
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-secondary text-foreground hover:border-primary/40"
+            }`}
+          >
+            All Departments
+          </Link>
+          {SHOP_DEPARTMENTS.map((dept) => {
+            const label = dept === "Mens" ? "Men" : dept === "Womens" ? "Women" : "Kids";
+            const active = department === dept;
+            return (
+              <Link
+                key={dept}
+                to="/shop"
+                search={{ department: dept } as never}
+                className={`rounded-md border px-4 py-2 text-xs font-medium transition-colors ${
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-secondary text-foreground hover:border-primary/40"
+                }`}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      ) : null}
+
       <div className="lg:hidden">
         <Button variant="glass" onClick={() => setMobileFilters(true)}>
           <SlidersHorizontal /> Filters
         </Button>
       </div>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[280px_1fr]">
         <aside className="hidden lg:block">{filters}</aside>
         <section>
-          {filtered.length ? <><ProductGrid products={filtered.slice(0,limit)} />{filtered.length>limit?<Button variant="outline" className="mx-auto mt-10 flex" onClick={()=>setLimit(v=>v+12)}>Load More</Button>:null}</> : <p className="py-20 text-center text-muted-foreground">No VEL0URA APPAREL products match these filters.</p>}
+          {filtered.length ? <><ProductGrid products={filtered.slice(0,limit)} />{filtered.length>limit?<Button variant="outline" className="mx-auto mt-10 flex" onClick={()=>setLimit(v=>v+12)}>Load More</Button>:null}</> : <p className="py-20 text-center text-muted-foreground">No VELOURA APPAREL products match these filters.</p>}
         </section>
       </div>
       {mobileFilters ? (
@@ -1582,12 +2191,22 @@ function FilterPanel(props: {
   setAvailability: (value: string) => void;
   sort: string;
   setSort: (value: string) => void;
+  department?: "Mens" | "Womens" | "Kids" | undefined;
 }) {
+  const deptCategories = props.department
+    ? departmentCategories[props.department].map((c) => c.slug)
+    : categories;
+  const deptSizes = props.department === "Kids"
+    ? [...kidsSizes, ...kidsShoeSizes]
+    : props.department === "Womens"
+      ? [...sizes, ...shoeSizes.slice(0, 6), "One Size"]
+      : [...sizes, ...kidsSizes, ...shoeSizes, ...kidsShoeSizes, "One Size"];
+
   return (
-    <div className="sticky top-28 rounded-sm glass-panel p-4">
+    <div className="sticky top-28 rounded-md glass-panel p-4">
       <FilterInput label="Search" value={props.query} onChange={props.setQuery} />
-      <FilterSelect label="Category" value={props.category} onChange={props.setCategory} options={["All", "Sale", "New Arrivals", ...categories]} />
-      <FilterSelect label="Size" value={props.size} onChange={props.setSize} options={["All", ...sizes, "36", "37", "38", "39", "40", "41", "42", "43", "44", "ONE SIZE"]} />
+      <FilterSelect label="Category" value={props.category} onChange={props.setCategory} options={["All", "Sale", "New Arrivals", ...deptCategories]} />
+      <FilterSelect label="Size" value={props.size} onChange={props.setSize} options={["All", ...deptSizes]} />
       <FilterSelect label="Color" value={props.color} onChange={props.setColor} options={["All", ...colors]} />
       <FilterSelect label="Price" value={props.price} onChange={props.setPrice} options={["All", "Under Rs. 4,000", "Rs. 4,000–8,000", "Over Rs. 8,000"]} />
       <FilterSelect label="Availability" value={props.availability} onChange={props.setAvailability} options={["All", "In Stock", "Low Stock"]} />
@@ -1600,7 +2219,7 @@ function FilterInput({ label, value, onChange }: { label: string; value: string;
   return (
     <label className="mb-4 block">
       <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</span>
-      <input value={value} onChange={(event) => onChange(event.target.value)} className="mt-2 w-full rounded-full border border-border bg-secondary px-4 py-3 text-sm focus-veloura" placeholder="Search VEL0URA APPAREL" />
+      <input value={value} onChange={(event) => onChange(event.target.value)} className="mt-2 w-full rounded-md border border-border bg-secondary px-4 py-2.5 text-sm focus-veloura" placeholder="Search VELOURA APPAREL" />
     </label>
   );
 }
@@ -1610,7 +2229,7 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
     <label className="mb-4 block">
       <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</span>
       <span className="relative mt-2 block">
-        <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full appearance-none rounded-full border border-border bg-secondary px-4 py-3 pr-10 text-sm focus-veloura">
+        <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full appearance-none rounded-md border border-border bg-secondary px-4 py-2.5 pr-10 text-sm focus-veloura">
           {Array.from(new Set(options)).map((option) => (
             <option key={option} value={option}>
               {option}
@@ -1900,9 +2519,12 @@ export function ProductDetailPage({ product }: { product: Product }) {
       <div className="grid gap-10 lg:grid-cols-[1.12fr_0.88fr]">
         <ProductGallery product={product} />
         <aside className="lg:sticky lg:top-28 lg:self-start">
-          <p className="editorial-label">{product.category}</p>
-          <h1 className="mt-3 font-display text-5xl leading-none sm:text-7xl">{product.name}</h1>
-          <div className="mt-5"><Price product={product} /><div className="mt-3"><Rating product={product} /></div></div>
+          <div className="flex items-center justify-between gap-2">
+            <p className="editorial-label">{product.audience} · {product.category}</p>
+            <ShareProductButton product={product} />
+          </div>
+          <h1 className="mt-2 font-display text-5xl leading-none sm:text-7xl">{product.name}</h1>
+          <div className="mt-5 tabular-nums"><Price product={product} /><div className="mt-3"><Rating product={product} /></div></div>
           <p className="mt-6 max-w-lg leading-7 text-muted-foreground">{product.description}</p>
           <div className="mt-8">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Color: {selectedColor}</p>
@@ -1917,8 +2539,12 @@ export function ProductDetailPage({ product }: { product: Product }) {
           <div className="mt-8">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Size</p>
-              <button onClick={() => setSizeGuideOpen(true)} className="focus-veloura text-xs uppercase tracking-[0.16em] text-muted-foreground underline underline-offset-4">
-                Size guide
+              <button
+                type="button"
+                onClick={() => setSizeGuideOpen(true)}
+                className="inline-flex items-center gap-1.5 focus-veloura text-xs font-medium uppercase tracking-[0.14em] text-foreground underline underline-offset-4 hover:text-sage transition-colors"
+              >
+                <Ruler className="size-3.5 text-sage" /> Size guide (in / cm)
               </button>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -1958,6 +2584,7 @@ export function ProductDetailPage({ product }: { product: Product }) {
               </Button>
             </Magnetic>
           </div>
+          <DeliveryEstimator />
           <StylistConcierge product={product} selectedSize={selectedSize} selectedColor={selectedColor} />
           <ProductAccordions product={product} />
         </aside>
@@ -1967,7 +2594,7 @@ export function ProductDetailPage({ product }: { product: Product }) {
         <div className="grid gap-6 md:grid-cols-[1fr_3fr]">
           <div className="rounded-sm glass-panel p-5">
             <p className="text-sm font-semibold">{product.name}</p>
-            <p className="mt-2 text-sm text-muted-foreground">Recommended with pieces that share tone, silhouette and VEL0URA APPAREL styling tags.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Recommended with pieces that share tone, silhouette and VELOURA APPAREL styling tags.</p>
             <Button className="mt-6" variant="editorial" onClick={() => addManyToCart([product, ...recommendations].map((item) => ({ product: item })))}>
               Add Complete Look
             </Button>
@@ -1981,7 +2608,22 @@ export function ProductDetailPage({ product }: { product: Product }) {
       </section>
       <section className="mt-16"><SectionHeader label="Reviews" title="Worn. Loved. Repeated." /><Rating product={product} /><LiveReviews productId={product.id} fallbackCount={product.reviewCount} /><div className="mt-10 border-t border-border pt-8"><h3 className="font-display text-3xl">Leave a Review</h3><ReviewForm productId={product.id} /></div></section>
       {recentlyViewed.filter(id=>id!==product.id).length ? <section className="mt-16"><SectionHeader label="Recently viewed" title="Another look." /><ProductGrid products={liveProducts.filter(p=>recentlyViewed.includes(p.id)&&p.id!==product.id).slice(0,4)} /></section>:null}
-      {sizeGuideOpen ? <SizeGuide onClose={() => setSizeGuideOpen(false)} /> : null}
+      <StickyAddToCartBar
+        product={product}
+        selectedSize={selectedSize}
+        selectedColor={selectedColor}
+        onAdd={() => addToCart(product, selectedSize, selectedColor, quantity)}
+      />
+      {sizeGuideOpen ? (
+        <InteractiveSizeGuideModal
+          audience={product.audience}
+          category={product.category}
+          availableSizes={product.sizes}
+          selectedSize={selectedSize}
+          onSelectSize={(s) => setSelectedSize(s)}
+          onClose={() => setSizeGuideOpen(false)}
+        />
+      ) : null}
     </main>
   );
 }
@@ -2065,7 +2707,7 @@ function ProductAccordions({ product }: { product: Product }) {
     ["Material", product.material],
     ["Care", product.care],
     ["Delivery", "Complimentary standard delivery on orders over Rs. 15,000. Standard delivery arrives in 3–5 business days."],
-    ["Returns", "Returns are accepted within 14 days on unworn VEL0URA APPAREL pieces with original tags attached."],
+    ["Returns", "Returns are accepted within 14 days on unworn VELOURA APPAREL pieces with original tags attached."],
   ];
   return (
     <div className="mt-8 border-t border-border">
@@ -2114,52 +2756,30 @@ function LookProduct({ product }: { product: Product }) {
   );
 }
 
-export function SizeGuide({ onClose }: { onClose: () => void }) {
-  const rows = [
-    ["XS", "32", "24", "24"],
-    ["S", "36", "30", "27"],
-    ["M", "38", "32", "28"],
-    ["L", "40", "34", "29"],
-    ["XL", "42", "36", "30"],
-    ["XXL", "44", "36", "29"],
-  ];
+export function SizeGuide({
+  onClose,
+  audience,
+  category,
+  availableSizes,
+  selectedSize,
+  onSelectSize,
+}: {
+  onClose: () => void;
+  audience?: string;
+  category?: string;
+  availableSizes?: string[];
+  selectedSize?: string;
+  onSelectSize?: (size: string) => void;
+}) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-background/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="size-guide-title">
-      <div className="w-full max-w-2xl rounded-sm glass-panel-strong p-5 sm:p-8">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="editorial-label">VEL0URA APPAREL</p>
-            <h2 id="size-guide-title" className="mt-2 font-display text-4xl">Size Guide</h2>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close size guide">
-            <X />
-          </Button>
-        </div>
-        <div className="mt-6 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border text-xs uppercase tracking-[0.16em] text-muted-foreground">
-              <tr>
-                <th className="py-3">Size</th>
-                <th>Chest</th>
-                <th>Waist</th>
-                <th>Length</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row[0]} className="border-b border-border">
-                  {row.map((cell,index) => (
-                    <td key={index} className="py-3">{cell}{index ? " in" : ""}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <h3 className="mt-8 text-xs font-semibold uppercase tracking-[0.18em]">How to measure</h3>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">Measure chest around the fullest point, waist at the natural crease and length from shoulder point to hem. Keep tape relaxed for an VEL0URA APPAREL fit.</p>
-      </div>
-    </div>
+    <InteractiveSizeGuideModal
+      onClose={onClose}
+      audience={audience}
+      category={category}
+      availableSizes={availableSizes}
+      selectedSize={selectedSize}
+      onSelectSize={onSelectSize}
+    />
   );
 }
 
@@ -2185,7 +2805,7 @@ function SearchOverlay() {
         <div className="flex items-start justify-between">
           <div>
             <p className="editorial-label">Search</p>
-            <h2 id="search-title" className="mt-2 font-display text-5xl">SEARCH VEL0URA APPAREL</h2>
+            <h2 id="search-title" className="mt-2 font-display text-5xl">SEARCH VELOURA APPAREL</h2>
           </div>
           <Button variant="ghost" size="icon" onClick={closeSearch} aria-label="Close search">
             <X />
@@ -2223,34 +2843,42 @@ function CartDrawer() {
       <div className="ml-auto flex h-full w-full max-w-md flex-col glass-panel-strong">
         <div className="flex items-start justify-between border-b border-border p-5">
           <div>
-            <p className="editorial-label">VEL0URA APPAREL</p>
+            <p className="editorial-label">VELOURA APPAREL</p>
             <h2 id="cart-title" className="mt-2 font-display text-4xl">Your Bag</h2>
           </div>
           <Button variant="ghost" size="icon" onClick={closeCart} aria-label="Close cart">
             <X />
           </Button>
         </div>
+        <FreeShippingProgressBar subtotal={cartSubtotal} />
         <div className="flex-1 overflow-y-auto p-5">
           {cart.length ? (
-            <div className="space-y-5">
-              {cart.map((item) => {
-                const product = liveProducts.find((candidate: Product) => candidate.id === item.productId);
-                if (!product) return null;
-                return <CartLine key={`${item.productId}-${item.size}-${item.color}`} item={item} product={product} updateQuantity={updateQuantity} removeFromCart={removeFromCart} />;
-              })}
-            </div>
+            <>
+              <div className="space-y-5">
+                {cart.map((item) => {
+                  const product = liveProducts.find((candidate: Product) => candidate.id === item.productId);
+                  if (!product) return null;
+                  return <CartLine key={`${item.productId}-${item.size}-${item.color}`} item={item} product={product} updateQuantity={updateQuantity} removeFromCart={removeFromCart} />;
+                })}
+              </div>
+              <CartSmartUpsell
+                allProducts={liveProducts}
+                cartProductIds={cart.map((c) => c.productId)}
+              />
+            </>
           ) : (
             <div className="grid h-full place-items-center text-center">
               <div>
                 <p className="font-display text-4xl">Your bag is empty</p>
                 <Button asChild variant="editorial" className="mt-6" onClick={closeCart}>
-                  <Link to="/shop">Explore VEL0URA APPAREL</Link>
+                  <Link to="/shop">Explore VELOURA APPAREL</Link>
                 </Button>
               </div>
             </div>
           )}
         </div>
         <div className="border-t border-border p-5">
+          <CartOrderNote />
           <CouponInput />
           <SummaryRow label="Subtotal" value={formatPrice(cartSubtotal)} />
           {discount ? <SummaryRow label="Discount" value={`−${formatPrice(discount)}`} /> : null}
@@ -2341,7 +2969,7 @@ export function WishlistPage() {
           <div>
             <h2 className="font-display text-4xl">YOUR WISHLIST IS WAITING</h2>
             <Button asChild variant="editorial" className="mt-6">
-              <Link to="/shop">Explore VEL0URA APPAREL</Link>
+              <Link to="/shop">Explore VELOURA APPAREL</Link>
             </Button>
           </div>
         </div>
@@ -2462,7 +3090,7 @@ export function CheckoutPage() {
     return (
       <main className="grid min-h-screen place-items-center px-5 text-center">
         <div>
-          <h1 className="font-display text-5xl">Your VEL0URA APPAREL bag is empty</h1>
+          <h1 className="font-display text-5xl">Your VELOURA APPAREL bag is empty</h1>
           <Button asChild variant="editorial" className="mt-6">
             <Link to="/shop">Continue shopping</Link>
           </Button>
@@ -2667,7 +3295,7 @@ export function OrderConfirmationPage({ order }: { order: Order | undefined }) {
         <p className="mx-auto grid size-12 place-items-center rounded-full bg-sage text-sage-foreground"><Check /></p>
         <p className="mt-6 editorial-label">{order.id}</p>
         <h1 className="mt-3 font-display text-6xl leading-none sm:text-8xl">ORDER CONFIRMED</h1>
-        <p className="mt-5 text-muted-foreground">Thank you for choosing VEL0URA APPAREL. This is a demo order; no real order was submitted.</p>
+        <p className="mt-5 text-muted-foreground">Thank you for choosing VELOURA APPAREL. This is a demo order; no real order was submitted.</p>
       </div>
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
         <OrderSummary cart={order.items} orderDiscount={order.discount} subtotal={order.subtotal} shipping={order.shipping} total={order.total} />
@@ -2724,7 +3352,7 @@ export function TrackOrderPage() {
   return (
     <main className="mx-auto max-w-4xl px-5 pb-20 pt-32 sm:px-8 lg:px-12">
       <p className="editorial-label">Order Tracking</p>
-      <h1 className="mt-3 font-display text-6xl leading-none sm:text-8xl">TRACK YOUR VEL0URA APPAREL ORDER</h1>
+      <h1 className="mt-3 font-display text-6xl leading-none sm:text-8xl">TRACK YOUR VELOURA APPAREL ORDER</h1>
       <form className="mt-10 rounded-sm glass-panel p-5" onSubmit={(e) => { e.preventDefault(); void lookup(); }}>
         <label className="block">
           <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Order Number</span>
@@ -2756,7 +3384,7 @@ export function TrackOrderPage() {
             </div>
           </div>
         ) : (
-          <p className="mt-8 text-muted-foreground">{error || "No VEL0URA APPAREL order found with that number."}</p>
+          <p className="mt-8 text-muted-foreground">{error || "No VELOURA APPAREL order found with that number."}</p>
         )
       ) : null}
     </main>
@@ -2771,7 +3399,7 @@ export function JournalPage() {
   return (
     <main className="mx-auto max-w-[1500px] px-5 pb-20 pt-32 sm:px-8 lg:px-12">
       <p className="editorial-label">Journal</p>
-      <h1 className="mt-3 font-display text-6xl leading-none sm:text-8xl">THE VEL0URA APPAREL JOURNAL</h1>
+      <h1 className="mt-3 font-display text-6xl leading-none sm:text-8xl">THE VELOURA APPAREL JOURNAL</h1>
       <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         {liveArticles.map((article) => <ArticleCard key={article.slug} article={article} />)}
       </div>
@@ -2784,12 +3412,12 @@ export function AboutPage() {
     <main className="pb-20 pt-28">
       <section className="mx-auto grid max-w-[1500px] gap-8 px-5 sm:px-8 lg:grid-cols-[1fr_1fr] lg:px-12">
         <div className="flex flex-col justify-center py-12">
-          <p className="editorial-label">About VEL0URA APPAREL</p>
+          <p className="editorial-label">About VELOURA APPAREL</p>
           <h1 className="mt-4 font-display text-6xl leading-none sm:text-8xl">DESIGNED FOR EVERYDAY.</h1>
-          <p className="mt-6 max-w-lg text-lg leading-8 text-muted-foreground">VEL0URA APPAREL creates modern essentials focused on clean silhouettes, thoughtful details and effortless style.</p>
+          <p className="mt-6 max-w-lg text-lg leading-8 text-muted-foreground">VELOURA APPAREL creates modern essentials focused on clean silhouettes, thoughtful details and effortless style.</p>
           <p className="mt-5 max-w-lg leading-7 text-muted-foreground">Every piece is developed as part of a complete wardrobe: refined, versatile and calm enough to be worn repeatedly without losing impact.</p>
         </div>
-        <img src={campaignImages.one} alt="VEL0URA APPAREL brand story" width={1600} height={1200} loading="lazy" className="min-h-[620px] w-full rounded-sm object-cover" />
+        <img src={campaignImages.one} alt="VELOURA APPAREL brand story" width={1600} height={1200} loading="lazy" className="min-h-[620px] w-full rounded-sm object-cover" />
       </section>
       <NewsletterBand />
     </main>
@@ -2797,49 +3425,18 @@ export function AboutPage() {
 }
 
 // ─── Curated Collections Page ────────────────────────────────────────────────
-const FALLBACK_COLLECTIONS = [
-  {
-    id: "col-leather",
-    name: "Men's Leather Collection",
-    slug: "mens-leather-collection",
-    tagline: "Signature Genuine Biker, Aviator & Suede Jackets",
-    image_url: campaignImages.one,
-    description: "Handcrafted genuine leather jackets featuring structured shoulders, heavy-gauge YKK hardware, and tailored silhouettes for everyday distinction.",
-  },
-  {
-    id: "col-shirts",
-    name: "Shirts & Overshirts Edit",
-    slug: "shirts-overshirts-edit",
-    tagline: "Oxford Button-Downs, Twill Utility & Flannels",
-    image_url: campaignImages.three,
-    description: "Breathable crisp Oxford button-downs, heavyweight twill utility shirts, and relaxed camp-collar linen tops.",
-  },
-  {
-    id: "col-pants",
-    name: "Pants & Tailored Trousers",
-    slug: "pants-tailored-trousers",
-    tagline: "Pleated Trousers, Stretch Chinos & Utility Cargos",
-    image_url: campaignImages.four,
-    description: "Relaxed pleated trousers, structured utility cargo pants, and Japanese selvedge denim built for daily rotation.",
-  },
-  {
-    id: "col-outfits",
-    name: "Complete Men's Outfits",
-    slug: "complete-mens-outfits",
-    tagline: "Coordinated Sets, Merino Knitwear & Tailored Suits",
-    image_url: campaignImages.two,
-    description: "Curated head-to-toe styling: relaxed two-piece suits, camel wool overcoats, 450 GSM hoodies, and fine knitwear.",
-  },
-];
+const FALLBACK_COLLECTIONS = curatedCollections.map((c) => ({
+  id: c.id,
+  name: c.name,
+  slug: c.slug,
+  tagline: c.tagline,
+  image_url: c.image,
+  description: c.tagline,
+}));
 
 const COLLECTION_CATEGORIES = [
   { label: "All Categories", slug: "all" },
-  { label: "Leather Jackets", slug: "leather-jackets" },
-  { label: "Shirts", slug: "shirts" },
-  { label: "Trousers & Pants", slug: "trousers-pants" },
-  { label: "Men's Outfits", slug: "mens-outfits" },
-  { label: "Hoodies & Knitwear", slug: "hoodies-knitwear" },
-  { label: "Jackets & Outerwear", slug: "jackets-outerwear" },
+  ...categories.map((cat) => ({ label: cat, slug: cat.toLowerCase().replace(/[^a-z0-9]+/g, "-") })),
 ];
 
 export function CollectionsPage() {
@@ -2952,42 +3549,40 @@ export function CollectionsPage() {
         let colMatches = false;
         if (pCol && (pCol === targetCol || pCol.includes(targetCol) || targetCol.includes(pCol))) {
           colMatches = true;
-        } else if (targetCol.includes("leather") && (norm(product.category).includes("leather") || product.tags?.some((t) => norm(t).includes("leather")))) {
+        } else if (targetCol.includes("women") && matchesDepartment(product.audience, "Womens")) {
           colMatches = true;
-        } else if (targetCol.includes("shirt") && (norm(product.category) === "shirts" || norm(product.category) === "shirt")) {
+        } else if (targetCol.includes("kid") && matchesDepartment(product.audience, "Kids")) {
           colMatches = true;
-        } else if ((targetCol.includes("pant") || targetCol.includes("trouser")) && (norm(product.category).includes("trouser") || norm(product.category).includes("pant"))) {
+        } else if ((targetCol.includes("outerwear") || targetCol.includes("leather")) && (norm(product.category).includes("jacket") || norm(product.category).includes("outerwear"))) {
           colMatches = true;
-        } else if (targetCol.includes("outfit") && (norm(product.category).includes("outfit") || norm(product.category).includes("hoodie") || norm(product.category).includes("knitwear") || pCol.includes("outfit"))) {
+        } else if (targetCol.includes("shirt") && norm(product.category).includes("shirt")) {
+          colMatches = true;
+        } else if ((targetCol.includes("pant") || targetCol.includes("trouser")) && (norm(product.category).includes("trouser") || norm(product.category).includes("pant") || norm(product.category).includes("denim"))) {
+          colMatches = true;
+        } else if (targetCol.includes("essential") && (norm(product.category).includes("tshirt") || norm(product.category).includes("hoodie") || norm(product.category).includes("knitwear"))) {
+          colMatches = true;
+        } else if (targetCol.includes("accessor") && (norm(product.category).includes("accessor") || norm(product.category).includes("sneaker") || norm(product.category).includes("footwear") || norm(product.category).includes("handbag"))) {
+          colMatches = true;
+        } else if (targetCol.includes("outfit") && (norm(product.category).includes("outfit") || norm(product.category).includes("hoodie") || norm(product.category).includes("jacket"))) {
           colMatches = true;
         }
         if (!colMatches) return false;
       }
 
-      // 3. Strict Category Match (mutually exclusive)
+      // 3. Category Match
       if (activeCategory && activeCategory !== "all") {
         const targetCat = norm(activeCategory);
         const pCat = norm(product.category);
 
-        if (targetCat.includes("leather")) {
-          // STRICT: MUST be Leather Jackets only!
+        if (targetCat === pCat) {
+          // Exact match
+        } else if (targetCat.includes("leather")) {
           const isLeather = pCat.includes("leather") || product.tags?.some((t) => norm(t).includes("leather"));
           if (!isLeather) return false;
-        } else if (targetCat === "shirts" || targetCat === "shirt") {
-          // STRICT: MUST be Shirts only!
-          if (pCat !== "shirts" && pCat !== "shirt") return false;
         } else if (targetCat.includes("trouser") || targetCat.includes("pant")) {
-          // STRICT: MUST be Trousers / Pants only!
           if (!pCat.includes("trouser") && !pCat.includes("pant") && !pCat.includes("cargo") && !pCat.includes("denim")) return false;
-        } else if (targetCat.includes("mensoutfit") || targetCat === "outfits" || targetCat === "outfit") {
-          // STRICT: MUST be Men's Outfits only!
-          if (!pCat.includes("outfit") && !pCat.includes("suit")) return false;
-        } else if (targetCat.includes("hoodie") || targetCat.includes("knitwear")) {
-          // STRICT: MUST be Hoodies & Knitwear only!
-          if (!pCat.includes("hoodie") && !pCat.includes("knitwear") && !pCat.includes("sweater") && !pCat.includes("cardigan")) return false;
-        } else if (targetCat.includes("outerwear") || targetCat === "jackets") {
-          // STRICT: Outerwear (non-leather)
-          if ((!pCat.includes("outerwear") && pCat !== "jackets") || pCat.includes("leather")) return false;
+        } else if (targetCat.includes("outerwear") || targetCat.includes("jacket")) {
+          if (!pCat.includes("outerwear") && !pCat.includes("jacket")) return false;
         } else {
           if (pCat !== targetCat) return false;
         }
