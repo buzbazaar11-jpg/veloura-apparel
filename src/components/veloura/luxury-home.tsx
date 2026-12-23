@@ -107,34 +107,6 @@ export function LuxuryStoryHero() {
       {/* Cinematic directional scrim for crisp readability */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/35 md:bg-gradient-to-r md:from-black/75 md:via-black/25 md:to-transparent" />
 
-      {/* Instagram-story segmented progress bar right under floating header */}
-      {slides.length > 1 ? (
-        <div className="absolute inset-x-4 top-[118px] z-20 mx-auto flex max-w-[1440px] gap-2 md:inset-x-10 md:top-[124px]">
-          {slides.map((s, i) => (
-            <button
-              key={s.id ?? i}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`Jump to slide ${i + 1}`}
-              className="group relative h-[2px] flex-1 overflow-hidden rounded-full bg-white/30"
-            >
-              <span
-                key={`${safeIndex}-${i}-${paused}`}
-                className={`block h-full bg-white ${
-                  i < safeIndex
-                    ? "w-full"
-                    : i === safeIndex
-                      ? paused
-                        ? "w-1/2"
-                        : "story-bar-fill w-full"
-                      : "w-0"
-                }`}
-              />
-            </button>
-          ))}
-        </div>
-      ) : null}
-
       {/* Bottom-anchored editorial content */}
       <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-9 pt-36 text-white sm:px-8 md:pb-14 lg:px-12">
         <div key={safeIndex} className="max-w-2xl">
